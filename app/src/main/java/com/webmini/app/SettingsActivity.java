@@ -1,6 +1,7 @@
 package com.webmini.app;
 
 import android.app.Activity;
+import android.app.role.RoleManager;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -9,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -48,6 +50,17 @@ public class SettingsActivity extends Activity {
             desktopModeSwitch.setOnCheckedChangeListener((button, isChecked) -> {
                 prefs.edit().putBoolean(KEY_DESKTOP_MODE, isChecked).apply();
                 Log.i("SettingsActivity", "Desktop mode → " + isChecked);
+            });
+        }
+
+        // ─── Digital assistant ────────────────────────────────────────────
+        Button assistantButton = findViewById(R.id.assistant_button);
+        if (assistantButton != null) {
+            assistantButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openAssistantSettings();
+                }
             });
         }
 
@@ -172,6 +185,30 @@ public class SettingsActivity extends Activity {
                 });
             }
         });
+    }
+
+    /**
+     * API 29+ asks the system to grant ROLE_ASSISTANT. Older versions open
+     * the voice-input settings screen, which includes the assistant picker.
+     */
+    private void openAssistantSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            RoleManager roleManager = (RoleManager) getSystemService(RoleManager.class);
+            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
+                try {
+                    startActivity(roleManager.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT));
+                    return;
+                } catch (Exception e) {
+                    Log.w("SettingsActivity", "Assistant role request failed", e);
+                }
+            }
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS));
+        } catch (Exception e) {
+            Log.w("SettingsActivity", "Voice input settings unavailable", e);
+            Toast.makeText(this, R.string.assistant_settings_unavailable, Toast.LENGTH_LONG).show();
+        }
     }
 
     /** Open a URL in the user's default browser. */
