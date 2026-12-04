@@ -1,12 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  v6.27: the whole dialog body lives inside a NestedScrollView.
+  Material dialogs measure the custom view against the available dialog
+  height and DO NOT scroll it (unlike the message area). With a large
+  system font scale the toggle + rows + buttons can exceed that height,
+  and the overflow used to be simply clipped ("github/gitlab links cut
+  from below"). Wrapping the body makes the dialog scroll instead — and
+  when the content fits (default font scale) the ScrollView wraps to the
+  content exactly, so the dialog looks identical to before.
+  The RecyclerViews use wrap_content and disable nested scrolling so the
+  ScrollView handles all scrolling for these short, fully-measured lists.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+<LinearLayout
     android:orientation="vertical"
     android:paddingTop="8dp"
     android:paddingStart="8dp"
     android:paddingEnd="8dp"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="wrap_content">
 
     <!-- "Not supported" banner — shown only when the current WebView lacks
          DOCUMENT_START_SCRIPT (i.e. is too old). The user is expected to
@@ -75,6 +91,7 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/lst_installed"
+            android:nestedScrollingEnabled="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
@@ -96,7 +113,9 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/lst_downloader"
+            android:nestedScrollingEnabled="false"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
     </LinearLayout>
 </LinearLayout>
+</androidx.core.widget.NestedScrollView>

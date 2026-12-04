@@ -14,17 +14,21 @@
     <string name="unsupported">Unsupported</string>
     <string name="webview_optimize_title">Optimize WebView performance</string>
     <string name="webview_optimize_summary">Force-enable ignore-gpu-blocklist and WebViewSurfaceControl on the chosen WebView</string>
+
+    <!-- Loading screen progress bar (Settings → Interface) -->
+    <string name="loading_progress_title">Show page loading progress</string>
+    <string name="loading_progress_summary">Displays a Material progress bar at the top of the loading screen while the page loads</string>
     <string name="webview_restart_required">Restart required to apply the new WebView</string>
     <string name="webview_pick_another">Select another WebView implementation to stop the crashes</string>
 
     <!-- WebView info dialog -->
     <string name="webview_info_title">Why change the WebView?</string>
-    <string name="webview_info_body">Changing the WebView implementation can fix features that don\'t work properly in Webmini — such as the copy button and microphone access — and can drastically improve the app\'s overall performance.\n\nThorium WebView is strongly recommended, especially on Huawei devices.</string>
+    <string name="webview_info_body">Changing the WebView implementation can fix broken features — such as the copy button and microphone access — and can drastically improve the app\'s overall performance.\n\nThorium WebView is strongly recommended on Huawei devices.</string>
     <string name="understood">Understood</string>
 
     <!-- First-launch welcome dialog -->
     <string name="welcome_title">Welcome to Webmini</string>
-    <string name="welcome_body">This app has a hidden Settings menu where you can switch to a faster WebView (Thorium is recommended), enable desktop mode, optimize performance and more.\n\nOpen it any time from the floating button at the top-right of the main screen, or from Android\'s App info → gear icon.</string>
+    <string name="welcome_body">This app has a hidden Settings menu where you can switch to a faster WebView (Thorium is recommended) and optimize performance.\n\nOpen it any time from Android\'s App info screen: tap the gear icon next to \"Webmini\".\n\nNote: To download or share an image as a file, long-press it and choose \"Download/Share image\".</string>
 
     <!-- Image actions bottom sheet -->
     <string name="image_actions_title">Image</string>
@@ -37,8 +41,4 @@
     <string name="update_checking">Checking for updates…</string>
     <string name="update_up_to_date">You\'re on the latest version</string>
     <string name="update_available">Update available: v%1$s</string>
-    <string name="update_downloading">Downloading update…</string>
-    <string name="update_download_failed">Download failed: %1$s</string>
-    <string name="update_install">Install</string>
-    <string name="update_install_request_permission">Allow installs from this app to continue</string>
 </resources>

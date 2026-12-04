@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Tablet dark mode overrides: #0F0F0F instead of #000000.
-         w600dp = smallest width >= 600dp = tablet.
-         Phone dark mode uses values-night/colors.xml (#000000). -->
+    <!-- Tablet in landscape and dark mode: #0F0F0F instead of #000000, for the
+         status and navigation bars and every surface that follows the page
+         (window, WebView, loading screen, splash).
+         sw600dp = smallest width >= 600dp (a tablet), land = landscape,
+         night = dark mode. A tablet in portrait and every phone use
+         values-night/colors.xml (#000000). -->
     <color name="md_background">#0F0F0F</color>
     <color name="md_surface">#0F0F0F</color>
     <color name="status_bar_bg">#0F0F0F</color>

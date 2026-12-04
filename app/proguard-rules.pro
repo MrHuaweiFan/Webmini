@@ -1,7 +1,7 @@
 # ─── App classes — keep everything in our package ──────────────────────
-# The app uses reflection extensively (Hooker, proxies, PackageInstaller),
-# so we keep all classes in com.webmini.app.** intact. R8 will still
-# shrink the dependency libraries (Material, androidx, etc.).
+# The app uses reflection extensively (Hooker, proxies), so we keep all
+# classes in com.webmini.app.** intact. R8 will still shrink the dependency
+# libraries (Material, androidx, etc.).
 -keep class com.webmini.app.** { *; }
 
 # ─── @JavascriptInterface methods ─────────────────────────────────────
@@ -10,11 +10,10 @@
     @android.webkit.JavascriptInterface <methods>;
 }
 
-# ─── ContentProvider + BroadcastReceiver (declared in manifest) ───────
+# ─── ContentProvider (declared in manifest) ─────────────────────────────────
 -keep class com.webmini.app.webview.DeveloperModeContentProvider { *; }
--keep class com.webmini.app.webview.UpdateInstallReceiver { *; }
 
-# ─── Reflection targets in Hooker.java ────────────────────────────────
+# ─── Reflection targets in Hooker.kt ────────────────────────────────
 # These classes are loaded by name via Class.forName().
 -keep class com.webmini.app.webview.IServiceManagerProxy { *; }
 -keep class com.webmini.app.webview.IWebViewUpdateServiceProxy { *; }

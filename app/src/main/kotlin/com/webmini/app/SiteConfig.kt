@@ -1,0 +1,154 @@
+package com.webmini.app
+
+import android.webkit.WebView
+import org.json.JSONArray
+
+/**
+ * Everything that ties the app to one website: here, Google Gemini
+ * (gemini.google.com). The generic shell (navigation policy, popups, downloads,
+ * share pipeline, WebView manager) reads its site facts from this file, and the
+ * injected scripts in assets/js keep their own copies of the few selectors and
+ * hosts they need. See WEBSITE_SPECIFICS.md for the reasoning behind every value.
+ */
+object SiteConfig {
+
+    /** The site's own host. Offline text, "sign-in finished" rule and the site host list build on it. */
+    const val HOME_HOST = "gemini.google.com"
+
+    /** Gemini's start page: a new chat. Also the Referer of native image and file requests. */
+    const val HOME_URL = "https://$HOME_HOST/app"
+
+    /** Tag of every log line the app writes. */
+    const val LOG_TAG = "WebminiApp"
+
+    /** Name prefix of images saved into Download. */
+    const val IMAGE_FILE_PREFIX = "gemini_image_"
+
+    /** GitHub repository whose releases the Settings update check reads. */
+    const val RELEASES_REPO = "MrHuaweiFan/Webmini"
+    const val UPDATER_USER_AGENT = "Webmini-Android-Updater/2.0"
+
+    /**
+     * Desktop-class Chrome token on a Pixel 8. The default WebView user agent
+     * contains "wv", which makes Google treat the app as an embedded browser.
+     */
+    const val USER_AGENT =
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+
+    /**
+     * Sent with every top-level load. An empty X-Requested-With stops the
+     * WebView from announcing the app package to Google.
+     */
+    val EXTRA_HEADERS: Map<String, String> = mapOf("X-Requested-With" to "")
+
+    /**
+     * Third-party cookies on the main WebView. Gemini needs them: the page
+     * embeds Google frames and media from other Google registrable domains
+     * (googleusercontent.com, gstatic.com) that read the signed-in session.
+     * The original Webmini had them on, so they stay on. (WebGPT turns them
+     * off for chatgpt.com, where they would only serve embedded trackers.)
+     */
+    const val MAIN_THIRD_PARTY_COOKIES = true
+
+    /**
+     * Domains that load inside the app (each one plus all of its subdomains).
+     * Everything else opens in the system browser.
+     *
+     * Gemini lives on google.com, so this is the original Webmini allowlist
+     * unchanged. It covers sign-in (accounts.google.com), Gemini itself, the
+     * contribution.usercontent.google.com download host, static assets and
+     * generated media (gstatic.com, googleusercontent.com).
+     */
+    val ALLOWED_HOSTS: List<String> = listOf(
+        "google.com",
+        "gstatic.com",
+        "googleusercontent.com",
+    )
+
+    /**
+     * The site's own hosts (each with its subdomains). Only these may be granted
+     * the camera and microphone: voice chat and photo capture run on
+     * gemini.google.com. Embedded user-content frames (Canvas apps and other
+     * generated pages) and Google's sign-in pages stay denied.
+     */
+    val SITE_HOSTS: List<String> = listOf(HOME_HOST)
+
+    /**
+     * Hosts that load in the app from anywhere in the main frame. Every Google
+     * host loads in place, as it always did in Webmini: links the user taps in
+     * a chat that point at Google pages stay in the app, anything else goes to
+     * the browser.
+     */
+    val MAIN_FRAME_HOSTS: List<String> = ALLOWED_HOSTS
+
+    /** Pages that mark a popup, or a navigation context, as "signing in". */
+    val SIGN_IN_CHAIN_HOSTS: List<String> = listOf("accounts.google.com")
+
+    /**
+     * Extra https hosts that may load during sign-in although they are not in
+     * [ALLOWED_HOSTS]. accounts.youtube.com is Google's session-sync hop, which
+     * appears in the sign-in chain after 2-step verification.
+     *
+     * Kept apart from [ALLOWED_HOSTS] on purpose: the bridge gate, the camera and
+     * microphone origin check and popup trust revocation must still treat these
+     * hosts as foreign.
+     */
+    val LOGIN_HOP_HOSTS: List<String> = listOf("accounts.youtube.com")
+
+    /**
+     * Where the prompt box can be, first match wins. Used by every script the app
+     * builds in Kotlin. The injected page scripts keep their own, stricter copies
+     * (see WEBSITE_SPECIFICS.md, "The page contract").
+     *
+     * Gemini's prompt box is a Quill editor inside the `rich-textarea` element.
+     */
+    val COMPOSER_SELECTORS: List<String> = listOf(
+        "rich-textarea .ql-editor[contenteditable=\"true\"]",
+        "div[contenteditable=\"true\"][role=\"textbox\"]",
+        "div[contenteditable=\"true\"]",
+        "textarea[placeholder]",
+    )
+
+    /**
+     * Elements whose visibility says the start page has rendered, besides the
+     * composer. Empty for Gemini: a visible composer is the signal (the app
+     * shell, composer and greeting render together, and the original Webmini
+     * dismissed its loading screen even earlier, right after page finish).
+     */
+    val READY_MARKER_SELECTORS: List<String> = emptyList()
+
+    /**
+     * Text shared into the app starts from a fresh chat: the home page is loaded
+     * first, then the text is on the clipboard for pasting. This is how the
+     * original Webmini behaved, and it keeps a shared snippet out of whatever
+     * chat was open.
+     */
+    const val SHARE_TEXT_STARTS_NEW_CHAT = true
+
+    /**
+     * A shared file is dropped into the composer automatically (WebGPT does
+     * this on chatgpt.com). Off for Gemini: its attach flow (a "+" menu in front
+     * of the file input) has not been verified against injection. The shared
+     * file is still cached and handed to the file chooser, so "+" then "Upload
+     * files" attaches it with one tap, as in the original Webmini.
+     */
+    const val SHARE_AUTO_ATTACH = false
+
+    /**
+     * Installs focus_guard.js, which stops the site from focusing the composer
+     * (and raising the keyboard) by itself in an existing chat. A ChatGPT
+     * quirk; Gemini does not need it and the original Webmini had no such hook.
+     */
+    const val FOCUS_GUARD_ENABLED = false
+
+    /** A JavaScript expression that evaluates to the composer element, or null. */
+    fun composerLookupJs(): String =
+        COMPOSER_SELECTORS.joinToString(" || ", "(", ")") { "document.querySelector('$it')" }
+
+    /** [READY_MARKER_SELECTORS] as a JavaScript array literal. */
+    fun readyMarkersJs(): String = JSONArray(READY_MARKER_SELECTORS).toString()
+}
+
+/** Loads [url] with [SiteConfig.EXTRA_HEADERS]. */
+internal fun WebView.loadSiteUrl(url: String) = loadUrl(url, SiteConfig.EXTRA_HEADERS)

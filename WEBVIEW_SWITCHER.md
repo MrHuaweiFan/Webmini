@@ -1,5 +1,9 @@
 # WebView Switcher — Implementation Summary
 
+> This design document is from the Java era (v5.4). The classes now live in Kotlin under
+> `app/src/main/kotlin/com/webmini/app/` and `.../webview/`; the names below are the old `.java`
+> files, and the file map still shows the old `com/chatgpt/app` tree. The behavior is unchanged.
+
 This document describes what was added to the Webmini (v5.4)
 to implement the in-app WebView selector/switcher reverse-engineered from
 Better xCloud.
