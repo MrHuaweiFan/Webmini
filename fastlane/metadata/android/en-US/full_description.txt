@@ -9,8 +9,8 @@ Key features
 • Smooth loading screen with the Webmini logo that fades out with no white flash. An optional page-progress bar can be turned on in Settings.
 • Adaptive icon: the Gemini zodiac symbol filled with a yellow-to-red-to-blue-to-green gradient on white. The glyph is a public-domain astrology symbol, not the Gemini sparkle.
 • Material 3 theme with light and dark mode.
-• System bars that match your device: #FCFCFC in light mode, OLED black #000000 in dark mode, and #0F0F0F on a tablet in landscape.
-• Privacy: camera and microphone are requested only when Gemini asks, and only for gemini.google.com. Links to sites outside Google open in your default browser.
+• System bars that match your device: #FAF9F9 in light mode, OLED black #000000 in dark mode, and #0F0F0F on a tablet in landscape.
+• Privacy: camera and microphone are requested only when Gemini asks, and only for gemini.google.com. Links to anything other than Gemini and Google sign-in open in your default browser.
 • Downloads: code files, images, Docs and Sheets exports and other attachments go to your Download folder, including files created in sandboxed frames.
 • Long-press an image to share it or save it.
 

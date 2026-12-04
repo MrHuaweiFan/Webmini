@@ -21,10 +21,10 @@
     <color name="md_errorContainer">#FFDAD6</color>
     <color name="md_onErrorContainer">#93000A</color>
 
-    <color name="md_background">#FCFCFC</color>
+    <color name="md_background">#FAF9F9</color>
     <color name="md_onBackground">#181C20</color>
 
-    <color name="md_surface">#FCFCFC</color>
+    <color name="md_surface">#FAF9F9</color>
     <color name="md_onSurface">#171D1E</color>
     <color name="md_surfaceVariant">#DBE4E6</color>
     <color name="md_onSurfaceVariant">#3F484A</color>
@@ -47,12 +47,12 @@
     <color name="warning_outline">#FFFFE69C</color>
 
     <!-- Status and navigation bar, and the page background behind Gemini. The
-         bars match the page, so the rule is one rule: light #FCFCFC; dark
+         bars match the page, so the rule is one rule: light #FAF9F9; dark
          #000000 on phones and portrait tablets, #0F0F0F on tablets in
          landscape (values-sw600dp-land-night). MainActivity reads this one
          token for the bars, the window, the WebView and the loading screen,
          and re-reads it when the orientation or dark mode changes. -->
-    <color name="status_bar_bg">#FCFCFC</color>
+    <color name="status_bar_bg">#FAF9F9</color>
 
     <!-- Page-progress bar (loading screen) — LIGHT-mode values. Both
          colors are pinned literals: indicator #2F628C (navy), track

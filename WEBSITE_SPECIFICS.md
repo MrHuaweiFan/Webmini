@@ -48,8 +48,8 @@ between the app and its scripts) and in the preference file name.
 
 | List | Value | Used for |
 |---|---|---|
-| `ALLOWED_HOSTS` | `google.com`, `gstatic.com`, `googleusercontent.com` | Every domain that loads inside the app, with its subdomains. Iframes use this full list. Anything else opens in the system browser. This is the original Webmini allowlist, unchanged. |
-| `MAIN_FRAME_HOSTS` | same as `ALLOWED_HOSTS` | Hosts that load in the main frame from anywhere. Every Google page loads in place, as it always did in Webmini. |
+| `ALLOWED_HOSTS` | `google.com`, `gstatic.com`, `googleusercontent.com` | Every domain that may load inside the app, with its subdomains. Iframes, the bridge gate and popup trust use this full list. It is the original Webmini allowlist. The main frame and popups use the narrower `MAIN_FRAME_HOSTS`. |
+| `MAIN_FRAME_HOSTS` | `gemini.google.com`, `accounts.google.com`, `contribution.usercontent.google.com`, `lh3.googleusercontent.com` | Hosts that load in the main frame and in popups from anywhere: Gemini, its sign-in page, the export download popup and the image CDN. Every other page opens in the system browser. While a sign-in page is showing, the rest of `ALLOWED_HOSTS` loads too. Webmini 1.x loaded every google.com page in the app; 2.0 follows WebGPT and keeps this list short. |
 | `SIGN_IN_CHAIN_HOSTS` | `accounts.google.com` | Marks a popup or a navigation context as signing in. |
 | `LOGIN_HOP_HOSTS` | `accounts.youtube.com` | Google's session-sync hop after 2-step verification. Allowed while signing in, but still foreign to the bridge gate, the camera and microphone check and popup trust revocation. |
 | `SITE_HOSTS` | `gemini.google.com` | The only origins that may be granted the camera and microphone. |
@@ -60,7 +60,8 @@ Policy by case (`NavigationPolicy`):
 | Case | Decision |
 |---|---|
 | `http`/`https` URL, host in `MAIN_FRAME_HOSTS` or a login hop | load in the app |
-| `http`/`https` URL, any other host (main frame or popup) | system browser |
+| `http`/`https` URL, host in `ALLOWED_HOSTS`, while the page showing is a sign-in page | load in the app |
+| `http`/`https` URL, any other host (main frame or popup), including other google.com pages | system browser |
 | Iframe, host in `ALLOWED_HOSTS` or a login hop | load |
 | Iframe URL without a host (`blob:`, `data:`) | load. Gemini's sandboxed export and code-execution frames are such frames. |
 | `mailto:`, `tel:`, `sms:`, `geo:`, `intent:`, `market:` | handed to the matching app |
@@ -74,9 +75,12 @@ Policy by case (`NavigationPolicy`):
 every call checks the host of the top-level page against `NavigationPolicy.isAllowedHost`. A Google
 sign-in page that is not in the allowlist, or a login hop host, cannot call it.
 
-**Do not harden** `MAIN_FRAME_HOSTS` down to `gemini.google.com`. That would send links to other
-Google pages (Drive, Docs, Maps previews, My Activity) to the browser, which the original Webmini
-did not do. It may be a good change later. It is a behavior change, so it is not part of the port.
+**Narrow main-frame list.** Webmini 1.x loaded every google.com page inside the app, so a link
+in a chat to Search, Drive, Docs, Maps or a redirect link opened in the WebView and led on to any
+website. The owner asked for the WebGPT behavior (2026-12-04), so only the four hosts above load
+in place. If a Gemini feature now opens in the browser by mistake, add the host it uses to
+`MAIN_FRAME_HOSTS`; do not widen it back to `google.com`. `lh3.googleusercontent.com` is there
+for generated-image download links and has not been verified on a device.
 
 ## The page contract
 
@@ -87,7 +91,7 @@ What the app expects from the Gemini page. When the page changes, these are what
 | Composer | `rich-textarea .ql-editor[contenteditable="true"]`, then `div[contenteditable="true"][role="textbox"]`, `div[contenteditable="true"]`, `textarea[placeholder]` | `SiteConfig.COMPOSER_SELECTORS`; share probe and drop scripts |
 | Page ready | the composer is visible (non-zero size) for 300 ms; the watcher gives up and fires after 8 s | `page_ready_watcher.js` calls `AndroidBridge.pageReady()` |
 | Page-ready markers besides the composer | none (`READY_MARKER_SELECTORS` is empty) | `COMPOSER_READY_JS`: with no markers the composer itself must be visible |
-| Chat paths | none are needed. `focus_guard.js` has no existing-chat rule for Gemini. | n/a |
+| Chat paths | `/app/<id>` and `/gem/<id>/<id>` are open chats; `/app` is a new chat. Only `focus_guard.js` uses this, and the guard is off. The paths are unverified. | `focus_guard.js` (`isExistingChat`) |
 | File input | the page's own hidden `input[type=file]`, opened by the "+" menu, then "Upload files" | `FileChooser.kt` answers the chooser with the cached shared file |
 | Sandboxed frames | `blob:null/...` iframes (see Downloads) | `page_overrides.js` |
 
@@ -251,11 +255,14 @@ screen and both system bars.
 
 | Device | Light theme | Dark theme | Resource folder |
 |---|---|---|---|
-| Phone, portrait or landscape | `#FCFCFC` | `#000000` | `values`, `values-night` |
-| Tablet (smallest width 600 dp or more), portrait | `#FCFCFC` | `#000000` | `values`, `values-night` |
-| Tablet, landscape | `#FCFCFC` | `#0F0F0F` | `values-sw600dp-land-night` |
+| Phone, portrait or landscape | `#FAF9F9` | `#000000` | `values`, `values-night` |
+| Tablet (smallest width 600 dp or more), portrait | `#FAF9F9` | `#000000` | `values`, `values-night` |
+| Tablet, landscape | `#FAF9F9` | `#0F0F0F` | `values-sw600dp-land-night` |
 
-The README states the light color as `#FDFCFC`; the code has always used `#FCFCFC`.
+The light color was `#FCFCFC` in the first 2.0 build and became `#FAF9F9` on 2026-12-04 at the
+owner's request. It applies to the phone and to the tablet in both orientations, because the light
+theme has one value for all of them. The window background, the WebView background and the splash
+screen use the same color, so no seam shows between the bars and the page.
 
 The manifest `configChanges` lists orientation, screen size, smallest screen size and UI mode, so
 the activity is not recreated on rotation. `MainActivity.onConfigurationChanged` re-reads the token

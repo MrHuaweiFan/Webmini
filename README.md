@@ -38,8 +38,8 @@ Webmini is not a simple WebView wrapper. It is [WebGPT](https://github.com/MrHua
 
 ### Main Features
 - **Smooth loading screen.** The Webmini logo fades out with no white flash. An optional page-progress bar can be turned on in Settings.
-- **Bars that match your device.** The status and navigation bars follow the theme and the orientation: `#FCFCFC` in light mode, OLED black `#000000` in dark mode, and `#0F0F0F` on a tablet held in landscape.
-- **Privacy.** Camera and microphone permissions are requested only when Gemini asks for them, and only for `gemini.google.com`. Links to sites outside Google open in your default browser.
+- **Bars that match your device.** The status and navigation bars follow the theme and the orientation: `#FAF9F9` in light mode, OLED black `#000000` in dark mode, and `#0F0F0F` on a tablet held in landscape.
+- **Privacy.** Camera and microphone permissions are requested only when Gemini asks for them, and only for `gemini.google.com`. Links to anything other than Gemini and Google sign-in open in your default browser.
 - **Downloads.** Code files, images, Docs and Sheets exports and other attachments go to your `Download` folder, including the ones Gemini creates in sandboxed frames (`blob:null/...`).
 - **Long-press an image** to share it or save it.
 - **Settings menu.** There is a hidden settings menu under `Android Settings` → `Apps` → `Webmini` and tap the gear icon. There you can pick a WebView, show the page-progress bar and check for updates.

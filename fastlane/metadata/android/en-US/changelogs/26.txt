@@ -2,7 +2,7 @@ Webmini 2.0: rebuilt on the WebGPT 6.30 framework (100% Kotlin).
 
 - Gemini specifics isolated in SiteConfig.kt and three scripts
 - Downloads rebuilt: sandboxed-frame blobs relayed by reference; export popup closes itself
-- Bar colors kept per theme, tablet and orientation
+- Bar colors per theme and tablet; links outside Gemini open in your browser
 - Shared text opens a new chat; shared files stay ready for + / Upload files
 - Removed desktop mode toggle; backup off; unused permissions removed
 - New README and WEBSITE_SPECIFICS.md

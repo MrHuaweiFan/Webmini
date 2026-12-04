@@ -109,11 +109,11 @@ object NavigationPolicy {
     }
 
     /**
-     * Main-frame host policy: the hosts in [SiteConfig.MAIN_FRAME_HOSTS] load from
-     * anywhere, the rest of the allowlist loads only while a sign-in is in progress.
-     * For Gemini the two lists are the same (every Google host loads in place, as in
-     * the original Webmini), so the sign-in context only matters for the login hop
-     * hosts. Iframes use the full allowlist (see [decideFrame]).
+     * Main-frame host policy: the hosts in [SiteConfig.MAIN_FRAME_HOSTS] (Gemini, the
+     * sign-in page and the download hosts) load from anywhere, the rest of the
+     * allowlist loads only while a sign-in is in progress, and every other page,
+     * including the rest of google.com, opens in the system browser. Iframes use the
+     * full allowlist (see [decideFrame]).
      */
     private fun isMainFrameHostAllowed(uri: Uri, signInContext: Boolean): Boolean {
         val host = uri.host ?: return false

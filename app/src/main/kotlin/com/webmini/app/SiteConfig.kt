@@ -74,16 +74,27 @@ object SiteConfig {
      */
     val SITE_HOSTS: List<String> = listOf(HOME_HOST)
 
-    /**
-     * Hosts that load in the app from anywhere in the main frame. Every Google
-     * host loads in place, as it always did in Webmini: links the user taps in
-     * a chat that point at Google pages stay in the app, anything else goes to
-     * the browser.
-     */
-    val MAIN_FRAME_HOSTS: List<String> = ALLOWED_HOSTS
-
     /** Pages that mark a popup, or a navigation context, as "signing in". */
     val SIGN_IN_CHAIN_HOSTS: List<String> = listOf("accounts.google.com")
+
+    /**
+     * Hosts that load in the app from anywhere in the main frame and in popups:
+     * Gemini itself, the sign-in page it redirects to, and the two hosts its
+     * downloads use. Every other page, including the rest of google.com (search,
+     * Drive, Docs, Maps, redirect links), opens in the system browser. While a
+     * sign-in page is showing, the rest of [ALLOWED_HOSTS] loads too, so the
+     * sign-in chain can reach its own pages.
+     *
+     * contribution.usercontent.google.com is the export download popup.
+     * lh3.googleusercontent.com is the image CDN that generated-image download
+     * links point at; it stays so that a navigation to one still reaches the
+     * download pipeline (not verified on a device).
+     */
+    val MAIN_FRAME_HOSTS: List<String> =
+        SITE_HOSTS + SIGN_IN_CHAIN_HOSTS + listOf(
+            "contribution.usercontent.google.com",
+            "lh3.googleusercontent.com",
+        )
 
     /**
      * Extra https hosts that may load during sign-in although they are not in

@@ -420,7 +420,7 @@ class MainActivity : Activity() {
 
     /**
      * The color Gemini paints behind its content, and the color of the bars: light
-     * #FCFCFC, dark #000000, and #0F0F0F on a tablet in landscape. One resource
+     * #FAF9F9, dark #000000, and #0F0F0F on a tablet in landscape. One resource
      * token carries the whole rule (values, values-night, values-sw600dp-land-night),
      * so the bars, window, WebView and loading screen can never disagree.
      */
