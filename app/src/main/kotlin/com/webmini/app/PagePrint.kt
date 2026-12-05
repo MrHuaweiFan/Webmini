@@ -170,10 +170,10 @@ internal class PagePrint(private val activity: MainActivity) {
         Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
     }
 
-    private companion object {
-        const val TAG = SiteConfig.LOG_TAG
-        const val DEDUP_WINDOW_MS = 2_000L
-        const val OFFSCREEN_LOAD_TIMEOUT_MS = 12_000L
+    companion object {
+        private const val TAG = SiteConfig.LOG_TAG
+        private const val DEDUP_WINDOW_MS = 2_000L
+        private const val OFFSCREEN_LOAD_TIMEOUT_MS = 12_000L
 
         /** Name under which the script sends a frame's HTML through the blob-chunk bridge call. */
         const val HTML_TRANSFER_NAME = "__webmini_print__.html"
