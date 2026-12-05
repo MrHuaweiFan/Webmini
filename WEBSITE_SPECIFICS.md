@@ -42,7 +42,7 @@ between the app and its scripts) and in the preference file name.
 | `IMAGE_FILE_PREFIX` | `gemini_image_` | Name prefix of images saved into Download. |
 | `RELEASES_REPO` | `MrHuaweiFan/Webmini` | The Settings update check reads its releases. |
 | `LOG_TAG` | `WebminiApp` | Every log line of the app. |
-| JavaScript names | `__webminiBlobs`, `__webminiRelay`, `__webminiReadBlob`, `__webminiBlob`, `__webminiDownload`, `__webminiSandboxRead`, `_webminiReadyWatch`; bridge object `AndroidBridge` | The contract between the app and its scripts. |
+| JavaScript names | `__webminiPrintHooked`, `__webminiPrint`, `__webminiBlobs`, `__webminiRelay`, `__webminiReadBlob`, `__webminiBlob`, `__webminiDownload`, `__webminiSandboxRead`, `_webminiReadyWatch`; bridge object `AndroidBridge` | The contract between the app and its scripts. |
 
 ## Navigation and host policy
 
@@ -207,6 +207,28 @@ result, on a failure and on the timeout, which is what lets a download popup clo
 **Unverified:** whether Gemini's WebView exposes `AndroidBridge` inside sandboxed frames. The code
 handles both cases (relay to the top frame, or send directly). The sandbox fallback may be blocked
 by the page's CSP, in which case the relay path is the one that works.
+
+**"Download PDF" is `window.print()`, not a download.** The item sits in the conversation menu
+(`gem-menu-item value="download-pdf"`, `data-test-id="download-pdf-button"`, next to "Export to
+Docs"). A third-party guide (fullpagecapture.net, 2026) says Gemini lays the whole conversation
+out as a document and then opens the browser's print dialog, where the user picks "Save as PDF".
+The WebView ignores `window.print()` (Android's documentation: a page cannot trigger printing from
+JavaScript), which is why the button did nothing on a device. No blob and no download listener is
+involved, so the blob and download code above never ran for it. An AI-written fix sketch that
+treated it as a blob link was wrong.
+The fix has three parts. `page_overrides.js` (section 4b) replaces `window.print()` in every frame.
+It calls `AndroidBridge.onPrintRequested()`, or, in a frame without the bridge, posts
+`{__webminiPrint: 1}` up to the top frame, which calls it. `WebAppBridge.onPrintRequested` checks
+the host gate and calls `PagePrint.print`, which starts a system print job with
+`webView.createPrintDocumentAdapter` (job name = page title) and shows Android's print screen.
+The user picks "Save as PDF" there. It does not save into Download by itself; Android's print
+service asks where to save. Writing the PDF straight into Download needs a helper class in the
+`android.print` package, which was not worth the risk.
+**Unverified on a device:** the adapter prints the main page of the WebView. If Gemini builds its
+print layout in an iframe or a hidden window and prints that, the PDF will be the main page
+(with its print stylesheet) instead of the conversation. A frame created by script at
+`about:blank` may also not receive the document-start scripts, so its `print()` is not replaced.
+If the PDF comes out wrong or blank, look at which frame calls `print()` before changing anything.
 
 ### Loading, keyboard and viewport
 

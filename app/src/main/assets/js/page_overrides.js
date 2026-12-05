@@ -387,6 +387,14 @@
               } catch (e) {}
             };
             fr.readAsDataURL(d.blob);
+          } else if (d.__webminiPrint === 1) {
+            /* window.print() from a frame without the bridge: the top frame asks the app. */
+            if (!webminiIsTop()) {
+              window.parent.postMessage(d, '*');
+              return;
+            }
+            var pb = window.AndroidBridge;
+            if (pb && pb.onPrintRequested) pb.onPrintRequested();
           }
         } catch (e) {}
       });
@@ -529,6 +537,26 @@
         },
         true,
       );
+    }
+  } catch (e) {}
+  /* 4b. window.print(): the WebView ignores it. Gemini's "Download PDF" (conversation menu)
+   * ends in window.print(), so it is routed to the app, which opens the system print
+   * dialog ("Save as PDF"). A frame without the bridge asks the top frame by postMessage. */
+  try {
+    if (!window.__webminiPrintHooked) {
+      window.__webminiPrintHooked = true;
+      window.print = function () {
+        var pb = window.AndroidBridge;
+        if (pb && pb.onPrintRequested) {
+          try {
+            pb.onPrintRequested();
+            return;
+          } catch (e) {}
+        }
+        try {
+          window.parent.postMessage({ __webminiPrint: 1 }, '*');
+        } catch (e) {}
+      };
     }
   } catch (e) {}
   /* 5. window.open — NO HOOK. An earlier debug-only hook here     * (dbg('window.open: '+url) before origOpen.apply) broke the     * user-gesture context that WebView needs for onCreateWindow     * to fire. The toast appeared but the popup was never     * created, so external links (X, Reddit, LinkedIn) never     * reached the user's default browser. Routing now happens     * entirely in the popup's shouldOverrideUrlLoading via     * openUrlInBrowser — same as the official release. */ /* 6. beacon: proves the script is running (main frame, once per load) */ try {

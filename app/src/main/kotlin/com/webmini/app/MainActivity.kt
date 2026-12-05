@@ -69,6 +69,7 @@ class MainActivity : Activity() {
     // re-attached to the replacement WebView.
     private val webClients = WebClients(this)
     internal val downloads = Downloads(this)
+    internal val pagePrint = PagePrint(this)
     private val imageActions = ImageActions(this)
 
     @SuppressLint("SetJavaScriptEnabled")

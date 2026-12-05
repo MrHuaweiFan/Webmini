@@ -127,6 +127,15 @@ internal class WebAppBridge(
         activity.runOnUiThread { if (hostAllowed()) activity.downloads.handleBlobDownload(fileName, dataUrl) }
     }
 
+    /**
+     * window.print() from the page (Gemini's "Download PDF"): the WebView ignores it, so the
+     * app opens the system print dialog for the page this bridge serves.
+     */
+    @JavascriptInterface
+    fun onPrintRequested() {
+        activity.runOnUiThread { if (hostAllowed()) activity.pagePrint.print(hostWebView) }
+    }
+
     /** Result of the file-drop injection: clears the manual fallback or prompts the user. */
     @JavascriptInterface
     fun onFileDropResult(ok: Boolean, detail: String?) {
