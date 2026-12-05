@@ -1,9 +1,13 @@
 package com.webmini.app
 
 import android.app.Activity
+import android.app.role.RoleManager
 import android.content.DialogInterface
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.widget.Button
 import android.widget.TextView
@@ -24,6 +28,7 @@ class SettingsActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
 
+        findViewById<Button>(R.id.assistant_button).setOnClickListener { openAssistantSettings() }
         findViewById<Button>(R.id.webview_manager_button).setOnClickListener { showWebViewManager() }
 
         // Persists immediately; takes effect after "Apply & restart".
@@ -45,6 +50,36 @@ class SettingsActivity : Activity() {
 
         // Remove any APK left over from the old in-app update flow.
         UpdateChecker.findDownloadedApk(this)?.delete()
+    }
+
+    /**
+     * Android 10+ shows the system's own "set as default assistant" dialog (the assistant
+     * role). Older versions, and a device that refuses the request, open the voice-input
+     * settings screen, which holds the assistant picker. The role dialog must be started
+     * for a result; the result itself is not needed.
+     */
+    @Suppress("DEPRECATION")
+    private fun openAssistantSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_ASSISTANT)) {
+                try {
+                    startActivityForResult(
+                        roleManager.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT),
+                        REQUEST_ASSISTANT_ROLE
+                    )
+                    return
+                } catch (t: Exception) {
+                    Log.w(TAG, "assistant role request failed", t)
+                }
+            }
+        }
+        try {
+            startActivity(Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
+        } catch (t: Exception) {
+            Log.w(TAG, "voice input settings unavailable", t)
+            Toast.makeText(this, R.string.assistant_settings_unavailable, Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun showWebViewManager() {
@@ -109,5 +144,6 @@ class SettingsActivity : Activity() {
 
     private companion object {
         const val TAG = "SettingsActivity"
+        const val REQUEST_ASSISTANT_ROLE = 1
     }
 }
