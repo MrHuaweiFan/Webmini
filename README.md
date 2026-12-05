@@ -16,7 +16,7 @@
 
 </div>
 
-> **Webmini is an independent, unofficial client.** It is not affiliated with, endorsed by, or sponsored by Google. The Webmini name, icon (the Gemini zodiac glyph with a gradient fill) and source code are this project's own and do not use the Gemini trademark or the proprietary Gemini sparkle logo. Webmini loads the public `gemini.google.com` website inside an Android WebView, the same way any general-purpose browser would. "Gemini" is a trademark of Google LLC.
+> **Webmini is an independent, unofficial client.** It is not affiliated with, endorsed by, or sponsored by Google. The Webmini name, icon and source code are this project's own and do not use the Gemini trademark or logo. Webmini loads the public `gemini.google.com` website inside an Android WebView, the same way any general-purpose browser would. "Gemini" is a trademark of Google LLC.
 
 ## Screenshots
 
