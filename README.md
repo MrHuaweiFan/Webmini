@@ -43,6 +43,7 @@ Webmini is not a simple WebView wrapper. It is [WebGPT](https://github.com/MrHua
 - **Downloads.** Code files, images, Docs and Sheets exports and other attachments go to your `Download` folder, including the ones Gemini creates in sandboxed frames (`blob:null/...`).
 - **Download PDF** (conversation menu) opens Android's print screen with the conversation; choose **Save as PDF** there.
 - **Long-press an image** to share it or save it.
+- **Digital assistant.** Webmini can be chosen as your device's assistant: tap **Set as assistant** in Settings, or pick it under `Android Settings` → `Apps` → `Default apps` → `Digital assistant app`. The assistant gesture or button then opens Webmini. It does not read your screen, listen, or open from the lock screen.
 - **Settings menu.** There is a hidden settings menu under `Android Settings` → `Apps` → `Webmini` and tap the gear icon. There you can pick a WebView, show the page-progress bar and check for updates.
 
 ### Sharing

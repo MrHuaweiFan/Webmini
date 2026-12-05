@@ -147,7 +147,7 @@
 
             <!-- Receive text shares ("Ask Webmini" appears in the share menu
                  when sharing text from other apps) -->
-            <intent-filter android:label="Ask Webmini">
+            <intent-filter android:label="@string/ask_webmini">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/*" />
@@ -161,7 +161,7 @@
             </intent-filter>
 
             <!-- "Ask Webmini" in text selection menu (long-press text in any app) -->
-            <intent-filter android:label="Ask Webmini">
+            <intent-filter android:label="@string/ask_webmini">
                 <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
@@ -178,5 +178,45 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!--
+          Digital assistant (Settings > Default apps > Digital assistant app). The three
+          services are what makes Webmini selectable; invoking the assistant opens the app
+          through AssistantLaunchActivity. See assistant/Assistant.kt.
+        -->
+        <service
+            android:name=".assistant.WebminiVoiceInteractionService"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_VOICE_INTERACTION"
+            android:exported="true">
+            <meta-data
+                android:name="android.voice_interaction"
+                android:resource="@xml/assistant_voice_interaction" />
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".assistant.WebminiSessionService"
+            android:permission="android.permission.BIND_VOICE_INTERACTION"
+            android:exported="true" />
+
+        <service
+            android:name=".assistant.WebminiRecognitionService"
+            android:permission="android.permission.BIND_RECOGNITION_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+            </intent-filter>
+        </service>
+
+        <activity
+            android:name=".assistant.AssistantLaunchActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/ShareRelayTheme" />
     </application>
 </manifest>

@@ -2,6 +2,15 @@
 <resources>
     <string name="app_name">Webmini</string>
     <string name="settings_title">Webmini Settings</string>
+    <!-- Label of the text-selection and share-menu entries (ShareRelayActivity filters) -->
+    <string name="ask_webmini">Ask Webmini</string>
+
+    <!-- Digital assistant -->
+    <string name="assistant_section">Assistant</string>
+    <string name="assistant_title">Digital assistant</string>
+    <string name="assistant_summary">Open Webmini from the assistant gesture or button</string>
+    <string name="assistant_button">Set as assistant</string>
+    <string name="assistant_settings_unavailable">Assistant settings are not available on this device</string>
 
     <!-- WebView Manager -->
     <string name="webview_manager">WebView Manager</string>
