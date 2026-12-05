@@ -208,7 +208,7 @@ result, on a failure and on the timeout, which is what lets a download popup clo
 handles both cases (relay to the top frame, or send directly). The sandbox fallback may be blocked
 by the page's CSP, in which case the relay path is the one that works.
 
-**STATUS 2026-12-05: the print fix below did NOT work on a device** (tapping the item still does nothing: no toast, no file). The `window.print()` theory comes from one third-party guide and is unproven. A temporary on-device trace (every line marked `TEMP-TRACE`, commit 4557f6e) records what the page does after the tap, to find the real path. Remove it once known.
+**STATUS 2026-12-05: the first print fix (window.print in the main page) did NOT work. The device trace showed that right after the tap Gemini adds a hidden iframe with no src, and `window.print()` of the main page is never called. Gemini prints from that frame; the script-made about:blank frame never got our script, and the WebView ignores print(). Second fix (df603d4, 0d03a5f; not yet verified on a device): section 4c of `page_overrides.js` hooks the iframe `contentWindow`/`contentDocument` getters in the top frame and replaces that frame's `print()`; the replacement sends the frame's HTML through the chunked `onBlobChunk` call under the name `__webmini_print__.html`; `WebAppBridge` routes it to `PagePrint.printHtml`, which prints it from an off-screen WebView with JavaScript off (system print dialog, "Save as PDF"). The temporary trace (`TEMP-TRACE`) stays until this is confirmed.
 
 **"Download PDF" was assumed to be `window.print()`, not a download.** The item sits in the conversation menu
 (`gem-menu-item value="download-pdf"`, `data-test-id="download-pdf-button"`, next to "Export to
