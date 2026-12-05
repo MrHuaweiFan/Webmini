@@ -577,6 +577,8 @@
     }
   }
   try {
+    if (!window.__webminiTraceInstalled) {
+    window.__webminiTraceInstalled = true;
     document.addEventListener(
       'click',
       function (ev) {
@@ -621,6 +623,7 @@
     window.addEventListener('unhandledrejection', function (e) {
       webminiTrace('rejection: ' + (e && e.reason && (e.reason.message || e.reason)), 'err');
     });
+    }
   } catch (e) {}
   /* TEMP-TRACE-END */
   /* 4b. window.print(): the WebView ignores it. Gemini's "Download PDF" (conversation menu)
@@ -642,6 +645,92 @@
           window.parent.postMessage({ __webminiPrint: 1 }, '*');
         } catch (e) {}
       };
+    }
+  } catch (e) {}
+  /* 4c. Gemini's "Download PDF" builds the document in an iframe that the page creates itself
+   * (no src, appended right after the tap) and prints from that frame. The WebView ignores
+   * print() and the frame never got this script (a script-made about:blank frame is not
+   * matched by the document-start rule), so nothing happened. The top frame hooks the
+   * iframe's contentWindow / contentDocument getters: the first time the page reaches into
+   * a same-origin iframe, that frame's print() is replaced. The replacement sends the
+   * frame's HTML to the app (chunked, like a download), which prints it from an off-screen
+   * WebView. A frame that cannot be read falls back to printing the main page. */
+  function webminiPrintFrame(w) {
+    try {
+      var doc = w.document;
+      var root = doc && doc.documentElement;
+      var html = root ? root.outerHTML : '';
+      var css = '';
+      try {
+        var sheets = doc.adoptedStyleSheets || [];
+        for (var i = 0; i < sheets.length; i++) {
+          var rules = sheets[i].cssRules;
+          for (var j = 0; j < rules.length; j++) css += rules[j].cssText + '\n';
+        }
+      } catch (e) {}
+      if (css) {
+        html = html.replace(/<\/head>/i, function () {
+          return '<style>' + css + '</style></head>';
+        });
+      }
+      var dt = '';
+      try {
+        if (doc.doctype) dt = new XMLSerializer().serializeToString(doc.doctype);
+      } catch (e) {}
+      webminiTrace('frame print() called, html ' + html.length + ' chars'); /* TEMP-TRACE */
+      var pb = window.AndroidBridge;
+      if (html.length < 50 || !pb) {
+        if (pb && pb.onPrintRequested) pb.onPrintRequested();
+        return;
+      }
+      var fr = new FileReader();
+      fr.onloadend = function () {
+        try {
+          var ok = typeof fr.result === 'string' && webminiSendDataUrl('__webmini_print__.html', fr.result);
+          webminiTrace('frame html sent: ' + ok); /* TEMP-TRACE */
+          if (!ok && window.AndroidBridge && window.AndroidBridge.onPrintRequested) {
+            window.AndroidBridge.onPrintRequested();
+          }
+        } catch (e) {}
+      };
+      fr.readAsDataURL(new Blob([dt + html], { type: 'text/html' }));
+    } catch (e) {
+      try {
+        var b = window.AndroidBridge;
+        if (b && b.onPrintRequested) b.onPrintRequested();
+      } catch (e2) {}
+    }
+  }
+  try {
+    if (window.top === window && !window.__webminiFramePrintHooked && window.HTMLIFrameElement) {
+      window.__webminiFramePrintHooked = true;
+      var webminiHookFrame = function (w) {
+        try {
+          if (!w || w === window || w.__webminiFramePrintHooked) return;
+          w.__webminiFramePrintHooked = true;
+          w.print = function () {
+            webminiPrintFrame(w);
+          };
+          webminiTrace('frame print hooked'); /* TEMP-TRACE */
+        } catch (e) {
+          /* a cross-origin frame cannot be touched */
+        }
+      };
+      ['contentWindow', 'contentDocument'].forEach(function (prop) {
+        var d = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, prop);
+        if (!d || !d.get) return;
+        Object.defineProperty(HTMLIFrameElement.prototype, prop, {
+          configurable: true,
+          enumerable: d.enumerable,
+          get: function () {
+            var v = d.get.call(this);
+            try {
+              webminiHookFrame(prop === 'contentWindow' ? v : v && v.defaultView);
+            } catch (e) {}
+            return v;
+          },
+        });
+      });
     }
   } catch (e) {}
   /* 5. window.open — NO HOOK. An earlier debug-only hook here     * (dbg('window.open: '+url) before origOpen.apply) broke the     * user-gesture context that WebView needs for onCreateWindow     * to fire. The toast appeared but the popup was never     * created, so external links (X, Reddit, LinkedIn) never     * reached the user's default browser. Routing now happens     * entirely in the popup's shouldOverrideUrlLoading via     * openUrlInBrowser — same as the official release. */ /* 6. beacon: proves the script is running (main frame, once per load) */ try {
@@ -687,7 +776,7 @@
                 var an = added[aj];
                 if (an.nodeName === 'IFRAME') {
                   webminiTrace(
-                    'iframe added src=' + String(an.getAttribute('src') || '').slice(0, 40) +
+                    'iframe added src=[' + String(an.getAttribute('src') || '').slice(0, 40) + ']' +
                       (an.hasAttribute('srcdoc') ? ' srcdoc' : '') + (an.hasAttribute('sandbox') ? ' sandbox' : ''),
                   );
                 } else if (an.querySelectorAll && an.querySelectorAll('iframe').length) {

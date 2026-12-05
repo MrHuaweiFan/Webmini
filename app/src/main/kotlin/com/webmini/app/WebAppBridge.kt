@@ -1,6 +1,7 @@
 package com.webmini.app
 
 import android.net.Uri
+import android.util.Base64
 import android.util.Log
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -123,8 +124,18 @@ internal class WebAppBridge(
         // would otherwise post hundreds of tasks to the UI thread. Only the finished payload
         // crosses to the UI thread, where the host gate runs once, before anything is saved.
         val payload = activity.downloads.blobTransfers.append(name, index, total, data) ?: return
-        val dataUrl = "data:${safeMime(mime)};base64,$payload"
         val fileName = name.orEmpty()
+        if (fileName == PagePrint.HTML_TRANSFER_NAME) {
+            // Not a download: the HTML of the frame the page tried to print (see PagePrint).
+            val html = try {
+                String(Base64.decode(payload, Base64.DEFAULT), Charsets.UTF_8)
+            } catch (e: IllegalArgumentException) {
+                return
+            }
+            activity.runOnUiThread { if (hostAllowed()) activity.pagePrint.printHtml(html, hostWebView) }
+            return
+        }
+        val dataUrl = "data:${safeMime(mime)};base64,$payload"
         activity.runOnUiThread { if (hostAllowed()) activity.downloads.handleBlobDownload(fileName, dataUrl) }
     }
 
