@@ -1,4 +1,4 @@
-Webmini is an Android app that wraps Gemini (gemini.google.com/app) in a WebView, designed for devices without Google Mobile Services. It gives the user control over which WebView implementation renders the page. Built on the WebGPT 6.30 framework.
+Webmini is an Android app that wraps Gemini (gemini.google.com/app) in a WebView, designed for devices without Google Mobile Services. It gives the user control over which WebView implementation renders the page. Built on the WebGPT 6.30 framework (100% Kotlin).
 
 Independence & trademark notice
 
@@ -12,11 +12,15 @@ Key features
 • System bars that match your device: #FAF9F9 in light mode, OLED black #000000 in dark mode, and #0F0F0F on a tablet in landscape.
 • Privacy: camera and microphone are requested only when Gemini asks, and only for gemini.google.com. Links to anything other than Gemini and Google sign-in open in your default browser.
 • Downloads: code files, images, Docs and Sheets exports and other attachments go to your Download folder, including files created in sandboxed frames.
+• Download PDF (conversation menu) opens Android's print screen with the conversation; choose Save as PDF.
+• Digital assistant: pick Webmini as your assistant in Settings, and the assistant gesture or button opens it. It does not read your screen, listen or open from the lock screen.
+• Sign-in stays in the app, including Google's "unusual traffic" check. No random relaunches in floating windows, split-screen or rotation.
+• Security: no location, Wi-Fi, vibrate or wake-lock permissions, backups off, and the page-to-app bridge serves only Gemini and Google sign-in pages.
 • Long-press an image to share it or save it.
 
 Sharing
 
-• Share to Webmini from any app. Shared text is copied to the clipboard and opens a new chat; a shared file is kept ready for + / Upload files.
+• Share to Webmini from any app. Shared text is copied to the clipboard and opens a new chat; a shared file is kept ready: tap + then Files in Gemini.
 • Ask Webmini appears in the text-selection menu and copies the selected text to the clipboard.
 
 WebView switcher
@@ -33,7 +37,7 @@ Settings
 Known limitations
 
 • Voice dictation may refuse to start in some WebViews despite permissions. Thorium WebView is the usual workaround.
-• Google sign-in is blocked by Google in Android WebViews ("browser or app may not be secure"). Email sign-in works without issues.
+• Google sign-in is sometimes blocked by Google in Android WebViews ("browser or app may not be secure"). Email sign-in works, and trying another WebView can help.
 
 Tech stack: Kotlin, AGP 8.2.2, Gradle 8.5, JDK 17+, compileSdk 34, minSdk 21, targetSdk 34, Material 1.12.0, androidx.recyclerview 1.3.2, androidx.webkit 1.10.0, R8 enabled.
 

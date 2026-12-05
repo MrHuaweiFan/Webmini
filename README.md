@@ -34,6 +34,21 @@
 
 Webmini is not a simple WebView wrapper. It is [WebGPT](https://github.com/MrHuaweiFan/WebGPT) adapted to Gemini: a flexible WebView switcher, Android sharing integration, and downloads that also work for files created inside Gemini's sandboxed frames.
 
+## What's new in 2.0
+
+Webmini 2.0 is rebuilt on the WebGPT 6.30 framework. Webmini 1.15 was built on the Java code of WebGPT 6.23, so 2.0 also brings everything WebGPT gained since then. It is 100 % Kotlin.
+
+- **Download PDF works.** Gemini lays the PDF out in a hidden frame that Android ignores, so the button used to do nothing. Webmini now prints that frame through Android's print screen: choose **Save as PDF**.
+- **Digital assistant.** Webmini can be your device's assistant (Settings → **Set as assistant**). The assistant gesture or button opens the app.
+- **More reliable sign-in.** Google sign-in finishes inside the app: the popup follows Google's redirects and the page refreshes when you are logged in. Fixed a crash on Android 15 when tapping "Continue with Google". Google's "unusual traffic" check (the CAPTCHA page) opens in the app, so it can be solved and remembered.
+- **Sharing fixed.** Shares go through a transparent relay that opens Webmini in its own task, so it no longer opens inside the other app's task. A shared file is kept ready and attaches with **+** then **Files**.
+- **New loading progress bar** (optional, in Settings). It completes only when the page is really ready, not on the page's early "loaded" signal.
+- **UI improvements.** The logo animation is smooth, the launch splash uses the loading screen's color, the status bar follows system dark and light switches without a restart, and Settings and the WebView Manager are polished. The light-mode bars are `#FAF9F9`. External links no longer flash a fullscreen frame.
+- **Stability.** No more random relaunches: the app keeps the page when you use floating windows, split-screen, rotation or fold the device.
+- **Downloads rebuilt.** Files Gemini creates in sandboxed frames and the export popup download reliably.
+- **Improved security.** See [Security and privacy](#security-and-privacy).
+- **Removed** the desktop-mode toggle. Links to anything other than Gemini and Google sign-in open in your browser.
+
 ## Features
 
 ### Main Features
@@ -45,6 +60,18 @@ Webmini is not a simple WebView wrapper. It is [WebGPT](https://github.com/MrHua
 - **Long-press an image** to share it or save it.
 - **Digital assistant.** Webmini can be chosen as your device's assistant: tap **Set as assistant** in Settings, or pick it under `Android Settings` → `Apps` → `Default apps` → `Digital assistant app`. The assistant gesture or button then opens Webmini. It does not read your screen, listen, or open from the lock screen.
 - **Settings menu.** There is a hidden settings menu under `Android Settings` → `Apps` → `Webmini` and tap the gear icon. There you can pick a WebView, show the page-progress bar and check for updates.
+
+### Sign-in and stability
+- **Sign-in stays in the app.** The Google sign-in popup follows the redirects and the main page refreshes after login. Google's "unusual traffic" check (the CAPTCHA page) loads in the app, so the check is solved in the same WebView that Google remembers.
+- **No random relaunches.** Floating windows, split-screen, rotation and folding keep the live page instead of reloading it.
+- **Crash recovery.** A crashed WebView renderer is rebuilt and reopens the chat you had.
+
+### Security and privacy
+- **Fewer permissions.** No location, Wi-Fi, vibrate, wake-lock, download-without-notification or read-storage permissions. Writing to storage is requested only on Android 9 and below. Camera and microphone are requested only when Gemini asks, and only for `gemini.google.com`.
+- **No backups, no cleartext.** Android backup is off and the app uses HTTPS only.
+- **The page-to-app bridge is origin-gated.** Only Gemini and Google sign-in pages can use it, and a popup loses it for good if it leaves Google.
+- **Guarded transfers.** Files that leave the page are size-capped, validated and limited to four at a time. A shared file attaches only through the main chat's file picker, within 60 seconds and once.
+- **Verified build.** CI validates the Gradle wrapper.
 
 ### Sharing
 - **Share to Webmini** from any app. Shared text is copied to the clipboard and opens a new chat for you to paste into. A shared file is kept ready: tap **+** in Gemini, then **Files** (WebGPT attaches it by itself because ChatGPT's page allows that; Gemini's does not).
