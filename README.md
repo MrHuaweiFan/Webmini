@@ -14,6 +14,9 @@
 [![GitHub downloads](https://img.shields.io/github/downloads/MrHuaweiFan/webmini/total?logo=github&label=downloads)](https://github.com/MrHuaweiFan/webmini/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+<a href="https://f-droid.org/packages/com.webmini.app/"><img src="https://f-droid.org/badge/get-it-on.png" height="80" alt="Get it on F-Droid"></a>
+<a href="https://github.com/MrHuaweiFan/Webmini/releases/latest"><img src="./fastlane/metadata/android/en-US/images/badge_github.png" height="80" alt="Get it on GitHub"></a>
+
 </div>
 
 > **Webmini is an independent, unofficial client.** It is not affiliated with, endorsed by, or sponsored by Google. The Webmini name, icon and source code are this project's own and do not use the Gemini trademark or logo. Webmini loads the public `gemini.google.com` website inside an Android WebView, the same way any general-purpose browser would. "Gemini" is a trademark of Google LLC.
