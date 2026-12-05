@@ -3,24 +3,28 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Trimmed to what the code actually uses: the WebView needs INTERNET +
+         ACCESS_NETWORK_STATE; CAMERA/RECORD_AUDIO are requested on demand for
+         voice mode and photo upload. WRITE_EXTERNAL_STORAGE is only used on
+         Android 9 and below (Android 10+ saves via MediaStore). The unused
+         location/wifi/vibrate/wake-lock/download permissions were removed. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.DOWNLOAD_WITHOUT_NOTIFICATION" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
-    <uses-feature android:name="android.hardware.camera" />
-    <uses-feature android:name="android.hardware.camera.autofocus" />
+    <!-- Camera is an optional feature (photo attach) — do not hide the app
+         from camera-less devices like TV boxes and kiosk tablets. -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
 
     <!--
       Package-visibility declarations required for the in-app WebView switcher.
@@ -47,8 +51,8 @@
 
     <application
         android:name=".App"
-        android:allowBackup="true"
-        android:fullBackupContent="true"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
@@ -86,18 +90,60 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- configChanges lists EVERY flag AAPT knows (mcc..fontWeightAdjustment):
+             any value the system can change when the app enters/leaves
+             split-screen, freeform/floating windows, desktop modes (Samsung
+             DeX etc.), folds/unfolds, docks a keyboard, switches theme,
+             font scale or locale. An unlisted value makes Android DESTROY
+             and recreate the activity — and with it the WebView (symptom:
+             the app "relaunches" with a full page reload whenever it is
+             floated). Declaring all of them keeps the activity and the
+             live WebView with its conversation untouched; recreation then
+             only happens after real process death, which onCreate's
+             WebView state-restore path handles. grammaticalGender (34+) and
+             fontWeightAdjustment (33+) are ignored by older platforms.
+
+             windowSoftInputMode=adjustResize (pattern taken from the AI
+             Studio webclient): with no mode set, the system resolves
+             adjustUnspecified heuristically per window type — some OEMs
+             resolve differently inside floating/freeform windows, where a
+             panned window leaves the composer under the keyboard and the
+             page's visualViewport logic never sees a resize. Pinning
+             adjustResize makes the window (and thus the WebView viewport)
+             always shrink when the IME opens, which is what the site's own
+             keyboard handling (a visualViewport resize) expects. -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|density|layoutDirection|fontScale|colorMode|grammaticalGender|fontWeightAdjustment"
             android:exported="true"
             android:label="@string/app_name"
-            android:launchMode="singleTask">
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.AppSplash"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
 
-            <!-- ============ SHARE TEXT / FILES INTO WEBMINI ============ -->
+        <!--
+          The share target ("SHARE TEXT / FILES INTO WEBMINI"). It is a transparent
+          trampoline that forwards every share into Webmini's own task — see
+          ShareRelayActivity. The share filters are here, not on MainActivity, so no
+          MainActivity (and no launch window of it) is ever created in the sender's
+          task. All of them live on this one activity, so the share sheet still lists
+          Webmini once. Transparent: nothing flashes while it forwards. noHistory:
+          self-destructs the moment it is backgrounded. taskAffinity="": it owns no
+          task of its own and can never spawn one. excludeFromRecents is deliberately
+          NOT set — the relay lives in the SENDER's task, and that flag would hide the
+          sender from Recents.
+        -->
+        <activity
+            android:name=".ShareRelayActivity"
+            android:exported="true"
+            android:theme="@style/ShareRelayTheme"
+            android:noHistory="true"
+            android:taskAffinity="">
 
             <!-- Receive text shares ("Ask Webmini" appears in the share menu
                  when sharing text from other apps) -->

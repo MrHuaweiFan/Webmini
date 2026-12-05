@@ -1,107 +1,85 @@
+<div align="center">
+
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="128" alt="Webmini logo">
+
 # Webmini
 
-An Android app that wraps [Gemini](https://gemini.google.com/app) in a WebView, with extras:
+**Privacy-focused Gemini WebView wrapper, built for GMS-free devices.**
 
-- **Adaptive icon** — the Gemini zodiac symbol filled with a yellow→red→blue→green gradient, on a white background. A trademark-safe knockoff: the glyph is a public-domain astrology symbol, not the proprietary Gemini sparkle.
-- **Material 3 theme** with light/dark mode support
-- **Navbar color** adapts to device type + orientation + theme:
-  - Dark mode: `#0F0F0F` on tablet landscape (desktop-style layout), OLED black `#000000` elsewhere
-  - Light mode: `#FDFCFC` everywhere (matches the web light surface)
-- **Loading screen** with the Webmini logo that fades out smoothly after first page load
-- **Blob: URL download support** — downloads code files, images, and other attachments that use `blob:` URLs (including `blob:null/...` from sandboxed iframes) via `WebViewCompat.addDocumentStartJavaScript`
-- **Long-press image menu** with Share / Download options (downloads the preview image — see warning in the dialog)
-- **Share-to-Webmini** — share text or files from other apps directly into the wrapped site
-- **Hidden Settings menu** with:
-  - WebView switcher (pick which WebView implementation to use — Thorium recommended)
-  - Desktop mode toggle
-  - Performance optimizations (GPU blocklist bypass, surface control)
-  - Update checker
+[![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Material Design 3](https://img.shields.io/badge/Material%20Design-3-6750A4?style=flat&logo=materialdesign&logoColor=white)](https://m3.material.io/)
+[![Android 5.0+](https://img.shields.io/badge/Android-5.0%2B-3DDC84?logo=android&logoColor=white)](#for-developers)
+[![Latest release](https://img.shields.io/github/v/release/MrHuaweiFan/webmini?logo=github&label=release)](https://github.com/MrHuaweiFan/webmini/releases/latest)
+[![Last Commit](https://img.shields.io/github/last-commit/MrHuaweiFan/webmini?logo=github&label=last%20commit)](https://github.com/MrHuaweiFan/webmini)
+[![GitHub downloads](https://img.shields.io/github/downloads/MrHuaweiFan/webmini/total?logo=github&label=downloads)](https://github.com/MrHuaweiFan/webmini/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-> **Webmini is an independent, unofficial client.** It is not affiliated with, endorsed by, or sponsored by Google. The Webmini name, icon (the Gemini zodiac glyph with a gradient fill), and source code are this project's own — they do not use the Gemini trademark or the proprietary Gemini sparkle logo. Webmini simply loads the public `gemini.google.com` website inside an Android WebView, the same way any general-purpose browser would.
+</div>
 
-## Build
+> **Webmini is an independent, unofficial client.** It is not affiliated with, endorsed by, or sponsored by Google. The Webmini name, icon (the Gemini zodiac glyph with a gradient fill) and source code are this project's own and do not use the Gemini trademark or the proprietary Gemini sparkle logo. Webmini loads the public `gemini.google.com` website inside an Android WebView, the same way any general-purpose browser would. "Gemini" is a trademark of Google LLC.
 
-### Prerequisites
+## Screenshots
 
-- JDK 17+ (JDK 21 tested)
-- Android SDK with `platforms;android-34` and `build-tools;34.0.0`
-- AndroidX WebView 1.12+ (for `addDocumentStartJavaScript` blob capture support)
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" alt="Webmini screenshot 1">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="30%" alt="Webmini screenshot 2">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="30%" alt="Webmini screenshot 3">
+</p>
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="30%" alt="Webmini screenshot 4">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="30%" alt="Webmini screenshot 5">
+</p>
 
-### Build commands
+## Why Webmini?
 
-```bash
-# Set SDK location
-echo "sdk.dir=$HOME/Android/Sdk" > local.properties
+Webmini is not a simple WebView wrapper. It is [WebGPT](https://github.com/MrHuaweiFan/WebGPT) adapted to Gemini: a flexible WebView switcher, Android sharing integration, and downloads that also work for files created inside Gemini's sandboxed frames.
 
-# Build release APK (signed with bundled test.keystore)
-./gradlew assembleRelease
+## Features
 
-# APK lands in app/build/outputs/apk/release/app-release.apk
-```
+### Main Features
+- **Smooth loading screen.** The Webmini logo fades out with no white flash. An optional page-progress bar can be turned on in Settings.
+- **Bars that match your device.** The status and navigation bars follow the theme and the orientation: `#FAF9F9` in light mode, OLED black `#000000` in dark mode, and `#0F0F0F` on a tablet held in landscape.
+- **Privacy.** Camera and microphone permissions are requested only when Gemini asks for them, and only for `gemini.google.com`. Links to anything other than Gemini and Google sign-in open in your default browser.
+- **Downloads.** Code files, images, Docs and Sheets exports and other attachments go to your `Download` folder, including the ones Gemini creates in sandboxed frames (`blob:null/...`).
+- **Download PDF** (conversation menu) opens Android's print screen with the conversation; choose **Save as PDF** there.
+- **Long-press an image** to share it or save it.
+- **Settings menu.** There is a hidden settings menu under `Android Settings` → `Apps` → `Webmini` and tap the gear icon. There you can pick a WebView, show the page-progress bar and check for updates.
 
-### Debug build
+### Sharing
+- **Share to Webmini** from any app. Shared text is copied to the clipboard and opens a new chat for you to paste into. A shared file is kept ready: tap **+** in Gemini, then **Files** (WebGPT attaches it by itself because ChatGPT's page allows that; Gemini's does not).
+- **Ask Webmini** appears in the text-selection menu and copies the selected text to the clipboard.
 
-```bash
-./gradlew assembleDebug
-# APK lands in app/build/outputs/apk/debug/app-debug.apk
-```
+### WebView switcher
+- Choose between 13 WebView providers: Android System WebView, Chrome (stable, beta, dev, canary), Thorium, Mulch, Huawei WebView and Amazon WebView.
+- A built-in downloader tab links to Google Play, Thorium (GitHub) and Mulch (GitLab).
+- If the app crashes 3 times in a row, it sends you to Settings so you can pick another WebView.
+- An optional "Optimize WebView performance" switch can improve speed on some devices.
 
-## How blob: URL downloads work
+## Known limitations
 
-Android WebView's `DownloadListener` only gives Java a URL string. For `blob:` URLs (especially `blob:null/...` created in sandboxed iframes), Java can't fetch the blob directly. This app uses `WebViewCompat.addDocumentStartJavaScript` (androidx.webkit 1.12+) to inject a blob-capture script into **every frame** at document creation time. The script:
+- **Voice dictation** may refuse to start even with permissions granted. Thorium WebView is the usual workaround.
+- **Google sign-in** is sometimes blocked by Google in Android WebViews ("browser or app may not be secure"). Email sign-in works, and trying another WebView can help.
+- **Desktop mode** from Webmini 1.x was removed in 2.0, the same way WebGPT dropped it.
 
-1. Overrides `URL.createObjectURL` in every frame (main + all iframes, including sandboxed null-origin ones)
-2. Eagerly reads each blob via `FileReader.readAsDataURL` at creation time (before the page can revoke the URL)
-3. Main frame stores blob data in `window.__blobRefs`
-4. Iframes send blob data to parent via `postMessage` (works cross-origin)
-5. When the `DownloadListener` fires, the download interceptor checks `__blobRefs` first, then falls back to `fetch()`
+## For developers
 
-See `app/src/main/assets/blob_capture.js` and `app/src/main/assets/download_interceptor.js` for the implementation.
+| Document | What it covers |
+| --- | --- |
+| [BUILD.md](BUILD.md) | How to build and sign the app |
+| [WEBSITE_SPECIFICS.md](WEBSITE_SPECIFICS.md) | Everything specific to `gemini.google.com`: hosts, sign-in, the page contract, sandboxed-frame downloads, bar colors, and what is still unverified |
+| [WEBVIEW_SWITCHER.md](WEBVIEW_SWITCHER.md) | How the in-app WebView switcher works. The design doc predates the Kotlin tree and still names the old Java files. |
 
-## Updates
+Webmini is the Gemini member of the WebGPT family of WebView wrappers. Since 2.0 it runs on the WebGPT 6.30 framework (100 % Kotlin). Webmini 1.x was built on the Java code of WebGPT 6.23. The site-specific code is `SiteConfig.kt` and the scripts in `app/src/main/assets/js/`.
 
-The in-app **Check for updates** button queries the GitHub releases API for this repository:
+The app is written in Kotlin with Material 3. Tech stack: AGP 8.2.2, Gradle 8.5, JDK 17+, compileSdk 34, minSdk 21, targetSdk 34, Material 1.12.0, androidx.recyclerview 1.3.2, androidx.webkit 1.10.0, androidx.core-splashscreen 1.0.1, R8 enabled.
 
-```
-https://api.github.com/repos/MrHuaweiFan/Webmini/releases
-```
-
-When a newer release is found, the app opens the release's download page in the user's default browser. If you fork this repo, update `REPO_API` and `USER_AGENT` in `app/src/main/java/com/webmini/app/webview/UpdateChecker.java` to point at your own releases.
-
-## Customization
-
-- **Web URL**: edit `URL` in `app/src/main/java/com/webmini/app/MainActivity.java`
-- **App name**: edit `app_name` in `app/src/main/res/values/strings.xml`
-- **App icon**: edit `app/src/main/res/drawable/ic_launcher_foreground.xml` (vector drawable with gradient) and regenerate the PNG fallbacks, or just replace the `ic_launcher.png` files under `app/src/main/res/mipmap-*/`
-- **Version**: edit `versionCode` / `versionName` in `app/build.gradle`
+The repository ships F-Droid / Fastlane metadata under `fastlane/metadata/android/en-US/`. The changelog for each release is `changelogs/<versionCode>.txt`.
 
 ## Credits
 
-Based on [WebGPT](https://github.com/MrHuaweiFan/WebGPT).
+- Based on [WebGPT](https://github.com/MrHuaweiFan/WebGPT), which is based on the [webapp](https://github.com/wskang12138/webapp) template by `wskang12138`.
+- The WebView switcher is reverse-engineered from Better xCloud.
 
 ## License
 
-Webmini is free software released under the **MIT License** — see [LICENSE](LICENSE) for the full text. The Webmini name and icon are this project's own and do not infringe any third-party trademark. "Gemini" is a trademark of Google LLC; this project is not affiliated with Google and merely loads the public `gemini.google.com` website inside an Android WebView.
-
-## F-Droid metadata
-
-The repository ships F-Droid / Fastlane upstream metadata so the app's
-listing (description, icon, screenshots, changelog) is under direct
-control of the developer:
-
-```
-fastlane/metadata/android/en-US/
-├── short_description.txt        (≤ 80 chars, no trailing dot)
-├── full_description.txt
-├── changelogs/
-│   └── 22.txt                   (max 500 chars; 22 = versionCode)
-└── images/
-    ├── icon.png                 (512×512 PNG)
-    ├── phoneScreenshots/        (1.png … 5.png)
-    └── sevenInchScreenshots/    (1.png)
-```
-
-See [Submitting to F-Droid — Quick Start Guide](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/)
-for the official spec.
-
-Gemini WebApp for Android repo is now private to avoid any brand infringement.
+Webmini is free software under the [MIT License](LICENSE).

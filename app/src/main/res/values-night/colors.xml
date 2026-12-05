@@ -46,7 +46,19 @@
     <color name="warning_on_container">#FFF5DFC6</color>
     <color name="warning_outline">#FF89723F</color>
 
-    <!-- Status / navigation bar: matches computeBarColor() for phones (the
-         most common case). Tablet landscape gets overridden in applyBarColors(). -->
+    <!-- Dark bars: pure black. Tablets in landscape override this with
+         #0F0F0F in values-sw600dp-land-night. -->
     <color name="status_bar_bg">#000000</color>
+
+    <!-- Page-progress bar (loading screen) — DARK-MODE color swap (user
+         request, v6.28 exp build): the two literals pinned in
+         values/colors.xml are swapped at night ONLY — the active
+         indicator (and stop dot) becomes the pale blue #CEE5FF, and
+         the full-width track the navy #2F628C. Light mode is unchanged.
+         Same rule as values/colors.xml: keep these as LITERALS, never
+         @color/md_* refs — a resource reference re-resolves against
+         the CURRENT configuration, which is exactly the behavior the
+         light-mode pins exist to avoid. -->
+    <color name="loading_progress_indicator">#CEE5FF</color>
+    <color name="loading_progress_track">#2F628C</color>
 </resources>

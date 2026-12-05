@@ -12,11 +12,17 @@
     android:paddingStart="8dp"
     android:paddingEnd="8dp">
 
+    <!-- v6.27: wrap_content (was match_parent). The row's gravity="center"
+         still centers this column against the Download button, and the
+         column still centers its two labels — identical rendering at the
+         default font scale, but correct at any font scale / measurement
+         spec (a match_parent child of a wrap_content-height row is only
+         accidentally correct and clips under some measurement passes). -->
     <LinearLayout
         android:gravity="center"
         android:orientation="vertical"
         android:layout_width="0dp"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
         android:layout_marginEnd="8dp">
 

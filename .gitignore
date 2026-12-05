@@ -39,15 +39,16 @@ captures/
 *.iml
 .idea/
 
-# Keystore files — keep the bundled test.keystore (it's the release key for the workflow)
-# Uncomment the next line if you switch to a private keystore stored in GitHub Secrets:
-#!app/test.keystore
+# Keystore files — never commit keystores (release signing keys live in
+# GitHub Secrets and are decoded at build time by the workflow)
+*.keystore
+*.jks
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
 .cxx/
 
-# Google Services (e.g. APIs or Firebase)
+# Google Services (e.g. APIs and Firebase)
 google-services.json
 
 # Version control
