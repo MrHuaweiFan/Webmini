@@ -73,7 +73,7 @@ Webmini is not a simple WebView wrapper. It is [WebGPT](https://github.com/MrHua
 
 ## Known limitations
 
-- **Voice dictation** may refuse to start even with permissions granted. Thorium WebView is the usual workaround.
+- **Voice dictation** may refuse to start even with permissions granted. Switching to another WebView can fix it. 
 - **Google sign-in** is sometimes blocked by Google in Android WebViews ("browser or app may not be secure"). Email sign-in works, and trying another WebView can help.
 
 ## For developers
