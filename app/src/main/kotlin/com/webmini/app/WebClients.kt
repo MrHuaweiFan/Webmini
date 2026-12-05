@@ -86,7 +86,6 @@ internal class WebClients(private val activity: MainActivity) {
         ): Boolean {
             // Routing happens in the popup's own shouldOverrideUrlLoading:
             // internal pages load in the popup, external hosts go to the browser.
-            activity.traceNative("popup requested, gesture=$isUserGesture") // TEMP-TRACE
             return activity.popups.create(resultMsg)
         }
     }

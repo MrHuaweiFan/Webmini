@@ -42,7 +42,7 @@ between the app and its scripts) and in the preference file name.
 | `IMAGE_FILE_PREFIX` | `gemini_image_` | Name prefix of images saved into Download. |
 | `RELEASES_REPO` | `MrHuaweiFan/Webmini` | The Settings update check reads its releases. |
 | `LOG_TAG` | `WebminiApp` | Every log line of the app. |
-| JavaScript names | `__webminiPrintHooked`, `__webminiPrint`, `__webminiBlobs`, `__webminiRelay`, `__webminiReadBlob`, `__webminiBlob`, `__webminiDownload`, `__webminiSandboxRead`, `_webminiReadyWatch`; bridge object `AndroidBridge` | The contract between the app and its scripts. |
+| JavaScript names | `__webminiPrintHooked`, `__webminiFramePrintHooked`, `__webminiPrint`, `__webminiBlobs`, `__webminiRelay`, `__webminiReadBlob`, `__webminiBlob`, `__webminiDownload`, `__webminiSandboxRead`, `_webminiReadyWatch`; bridge object `AndroidBridge` | The contract between the app and its scripts. |
 
 ## Navigation and host policy
 
@@ -167,7 +167,7 @@ Share targets (`ShareRelayActivity`): "Send to Webmini" (`ACTION_SEND`) and "Ask
 | Shared item | What happens | Flag |
 |---|---|---|
 | Text | The text is put on the clipboard and a fresh chat (`HOME_URL`) loads. The user pastes. | `SHARE_TEXT_STARTS_NEW_CHAT = true`. This keeps shared text out of whatever chat was open. WebGPT instead waits for the composer in the current chat. |
-| File or image | The file is cached and a toast says "Tap + in Webmini to attach: name". The next file chooser the page opens is answered with the cached file. | `SHARE_AUTO_ATTACH = false`. WebGPT drops the file into the composer by itself. Gemini's attach flow ("+" menu in front of the file input) is **unverified** against that injection, so the Webmini 1.x behavior is kept. Turn the flag on only after a device test. |
+| File or image | The file is cached and a toast says "Tap + then Files to attach: name". The next file chooser the page opens (after **+** then **Files**) is answered with the cached file. | `SHARE_AUTO_ATTACH = false`. WebGPT drops the file into the composer with no tap because chatgpt.com keeps an `<input type=file>` in the page that the app can fill. Gemini has none: the saved page has no file input at all, its picker is created only after **+** then **Files**, and only a drop zone (`.xap-uploader-dropzone`) exists. A synthetic drop on it is unproven and, if the page ignored it, the file would be lost, so the manual two-tap flow is the supported one (confirmed on a device 2026-12-05). |
 
 ### Downloads and exports
 
@@ -208,29 +208,36 @@ result, on a failure and on the timeout, which is what lets a download popup clo
 handles both cases (relay to the top frame, or send directly). The sandbox fallback may be blocked
 by the page's CSP, in which case the relay path is the one that works.
 
-**STATUS 2026-12-05: the first print fix (window.print in the main page) did NOT work. The device trace showed that right after the tap Gemini adds a hidden iframe with no src, and `window.print()` of the main page is never called. Gemini prints from that frame; the script-made about:blank frame never got our script, and the WebView ignores print(). Second fix (df603d4, 0d03a5f; not yet verified on a device): section 4c of `page_overrides.js` hooks the iframe `contentWindow`/`contentDocument` getters in the top frame and replaces that frame's `print()`; the replacement sends the frame's HTML through the chunked `onBlobChunk` call under the name `__webmini_print__.html`; `WebAppBridge` routes it to `PagePrint.printHtml`, which prints it from an off-screen WebView with JavaScript off (system print dialog, "Save as PDF"). The temporary trace (`TEMP-TRACE`) stays until this is confirmed.
-
-**"Download PDF" was assumed to be `window.print()`, not a download.** The item sits in the conversation menu
+**"Download PDF" prints from a hidden iframe.** The item sits in the conversation menu
 (`gem-menu-item value="download-pdf"`, `data-test-id="download-pdf-button"`, next to "Export to
-Docs"). A third-party guide (fullpagecapture.net, 2026) says Gemini lays the whole conversation
-out as a document and then opens the browser's print dialog, where the user picks "Save as PDF".
-The WebView ignores `window.print()` (Android's documentation: a page cannot trigger printing from
-JavaScript), which is why the button did nothing on a device. No blob and no download listener is
-involved, so the blob and download code above never ran for it. An AI-written fix sketch that
-treated it as a blob link was wrong.
-The fix has three parts. `page_overrides.js` (section 4b) replaces `window.print()` in every frame.
-It calls `AndroidBridge.onPrintRequested()`, or, in a frame without the bridge, posts
-`{__webminiPrint: 1}` up to the top frame, which calls it. `WebAppBridge.onPrintRequested` checks
-the host gate and calls `PagePrint.print`, which starts a system print job with
-`webView.createPrintDocumentAdapter` (job name = page title) and shows Android's print screen.
-The user picks "Save as PDF" there. It does not save into Download by itself; Android's print
-service asks where to save. Writing the PDF straight into Download needs a helper class in the
-`android.print` package, which was not worth the risk.
-**Unverified on a device:** the adapter prints the main page of the WebView. If Gemini builds its
-print layout in an iframe or a hidden window and prints that, the PDF will be the main page
-(with its print stylesheet) instead of the conversation. A frame created by script at
-`about:blank` may also not receive the document-start scripts, so its `print()` is not replaced.
-If the PDF comes out wrong or blank, look at which frame calls `print()` before changing anything.
+Docs"). It is not a download and no blob is involved. Right after the tap Gemini creates an iframe
+with no `src` (so `about:blank`), lays the conversation out in it and calls `print()` on that frame.
+The WebView ignores `print()` (Android's documentation: a page cannot trigger printing from
+JavaScript), which is why the button did nothing. Two earlier ideas were wrong: an AI-written
+sketch that treated it as a blob link, and replacing `window.print()` of the main page (Gemini
+never calls it). A device trace found the iframe; the saved HTML holds no scripts, so the frame
+call is inferred from the trace and confirmed by the fix working.
+
+How it works (verified on a device 2026-12-05):
+
+- `page_overrides.js` section 4c runs in the top frame. It wraps the getters
+  `HTMLIFrameElement.prototype.contentWindow` and `.contentDocument`; the first time the page
+  reaches into a same-origin iframe, that frame's `print()` is replaced. A script-made
+  `about:blank` frame is not matched by the document-start rule, so it never ran our script.
+  Cross-origin frames throw and are left alone.
+- The replacement serializes the frame (doctype, `outerHTML`, adopted stylesheets as one
+  `<style>`) and sends it through the chunked `onBlobChunk` call under the file name
+  `__webmini_print__.html` (`PagePrint.HTML_TRANSFER_NAME`). `WebAppBridge.onBlobChunk` does not
+  save that name as a download: it decodes it and calls `PagePrint.printHtml`.
+- `PagePrint.printHtml` loads the HTML into an off-screen WebView (JavaScript off, no file access,
+  base URL = the chat page) and starts a system print job from it. The job name is the chat title.
+  The off-screen view is destroyed when the job ends. The user picks "Save as PDF" in Android's
+  print screen; it does not save into Download by itself. Writing the PDF straight into Download
+  needs a helper class in the `android.print` package, which was not worth the risk.
+- `window.print()` of the main page (section 4b) still opens the print dialog for the main page
+  through `PagePrint.print`, for any other page that calls it. Gemini does not use it.
+- Fallbacks: a frame that cannot be read, or an empty one, prints the main page instead.
+  Large conversations travel in 256 KB chunks like exports, under the same size cap.
 
 ### Loading, keyboard and viewport
 

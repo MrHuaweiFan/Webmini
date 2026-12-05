@@ -5,7 +5,6 @@ import android.util.Base64
 import android.util.Log
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
-import android.widget.Toast
 import java.util.Locale
 
 /**
@@ -146,31 +145,6 @@ internal class WebAppBridge(
     @JavascriptInterface
     fun onPrintRequested() {
         activity.runOnUiThread { if (hostAllowed()) activity.pagePrint.print(hostWebView) }
-    }
-
-    /** TEMP-TRACE: a short toast from the Download PDF trace. Remove with the trace. */
-    @JavascriptInterface
-    fun traceToast(text: String?) {
-        if (text == null) return
-        activity.runOnUiThread {
-            if (hostAllowed()) Toast.makeText(activity, "TRACE: ${text.take(120)}", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    /** TEMP-TRACE: the finished trace goes to the clipboard so the user can paste it. */
-    @JavascriptInterface
-    fun traceReport(text: String?) {
-        if (text == null) return
-        activity.runOnUiThread {
-            if (hostAllowed()) {
-                activity.copyText(text.take(4000))
-                Toast.makeText(
-                    activity,
-                    "TRACE copied (${text.lines().size} lines). Paste it in the chat.",
-                    Toast.LENGTH_LONG,
-                ).show()
-            }
-        }
     }
 
     /** Result of the file-drop injection: clears the manual fallback or prompts the user. */

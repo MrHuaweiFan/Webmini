@@ -149,11 +149,13 @@ object SiteConfig {
     const val SHARE_TEXT_STARTS_NEW_CHAT = true
 
     /**
-     * A shared file is dropped into the composer automatically (WebGPT does
-     * this on chatgpt.com). Off for Gemini: its attach flow (a "+" menu in front
-     * of the file input) has not been verified against injection. The shared
-     * file is still cached and handed to the file chooser, so "+" then "Upload
-     * files" attaches it with one tap, as in the original Webmini.
+     * A shared file is dropped into the composer automatically (WebGPT does this on
+     * chatgpt.com, with no tap). Off for Gemini on purpose: WebGPT fills the page's
+     * `<input type=file>`, and Gemini's page has none. Its file picker is created only
+     * after "+" and then "Files" are tapped, so there is nothing to fill; only a drop
+     * zone exists, and a synthetic drop on it is unproven. The shared file is cached
+     * and handed to the file chooser that "+" then "Files" opens, so attaching takes
+     * those two taps, as in the original Webmini. The toast says so.
      */
     const val SHARE_AUTO_ATTACH = false
 

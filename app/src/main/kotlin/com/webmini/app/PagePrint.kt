@@ -18,18 +18,15 @@ import android.webkit.WebViewClient
 import android.widget.Toast
 
 /**
- * Opens Android's print dialog for the page of a WebView.
+ * Opens Android's print dialog, where "Save as PDF" is a destination (the flow Chrome shows).
  *
- * The WebView ignores `window.print()`: Android's documentation says a page cannot
- * trigger printing from JavaScript. Gemini's "Download PDF" (the conversation menu)
- * lays the conversation out as a document and then calls `window.print()`, so without
- * this the button does nothing. `page_overrides.js` replaces `window.print()` with a
- * call to [WebAppBridge.onPrintRequested], which ends here. The print dialog offers
- * "Save as PDF" as a destination, the same flow Chrome shows.
- *
- * Gemini actually prints from a hidden iframe it creates, not from the main page, so the
- * script sends that frame's HTML here ([printHtml]) and it is printed from an off-screen
- * WebView with JavaScript off.
+ * The WebView ignores `print()`: Android's documentation says a page cannot trigger printing
+ * from JavaScript. Gemini's "Download PDF" (conversation menu) builds the conversation in a
+ * hidden iframe it creates and prints that frame, so without this the button does nothing.
+ * `page_overrides.js` replaces that frame's `print()` and sends the frame's HTML to
+ * [WebAppBridge.onBlobChunk], which hands it to [printHtml]: the HTML is printed from an
+ * off-screen WebView with JavaScript off. [print] prints the page of a visible WebView
+ * (`window.print()` of the main page, [WebAppBridge.onPrintRequested]).
  */
 internal class PagePrint(private val activity: MainActivity) {
 
@@ -72,7 +69,6 @@ internal class PagePrint(private val activity: MainActivity) {
             )
             val base = source.url?.takeIf { it.startsWith("https://") } ?: "https://${SiteConfig.HOME_HOST}/"
             Log.i(TAG, "print html requested: $jobName (${html.length} chars)")
-            activity.traceNative("print html ${html.length} chars") // TEMP-TRACE
             releaseOffscreen()
             val view = WebView(activity)
             offscreen = view
@@ -112,7 +108,6 @@ internal class PagePrint(private val activity: MainActivity) {
                 releaseOffscreen()
                 return
             }
-            activity.traceNative("print job started") // TEMP-TRACE
             val delegate = view.createPrintDocumentAdapter(jobName)
             manager.print(jobName, object : PrintDocumentAdapter() {
                 override fun onStart() = delegate.onStart()

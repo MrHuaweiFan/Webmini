@@ -141,7 +141,6 @@
           evict();
         } catch (e) {}
         webminiRelayUp(u, blob);
-        webminiTrace('createObjectURL ' + (blob && blob.type) + ' ' + (blob && blob.size)); /* TEMP-TRACE */
         return u;
       };
       URL.revokeObjectURL = function (u) {
@@ -396,9 +395,6 @@
             }
             var pb = window.AndroidBridge;
             if (pb && pb.onPrintRequested) pb.onPrintRequested();
-          } else if (d.__webminiTrace === 1) {
-            /* TEMP-TRACE: an event from a frame; the top frame keeps the list. */
-            if (webminiIsTop()) webminiTrace(d.text, d.kind);
           }
         } catch (e) {}
       });
@@ -543,89 +539,6 @@
       );
     }
   } catch (e) {}
-  /* TEMP-TRACE-BEGIN: records what the page does in the 10 s after "Download PDF" is tapped
-   * and copies the list to the clipboard. Temporary: remove once the path is known. */
-  var webminiTraceUntil = 0,
-    webminiTraceStart = 0,
-    webminiTraceLog = [],
-    webminiTraceBudget = { fetch: 0, err: 0 };
-  function webminiTrace(msg, kind) {
-    try {
-      if (!webminiIsTop()) {
-        window.top.postMessage({ __webminiTrace: 1, text: 'F ' + String(msg), kind: kind || '' }, '*');
-        return;
-      }
-      if (Date.now() > webminiTraceUntil) return;
-      if (kind) {
-        webminiTraceBudget[kind] = (webminiTraceBudget[kind] || 0) + 1;
-        if (webminiTraceBudget[kind] > 6) return;
-      }
-      var tt = ((Date.now() - webminiTraceStart) / 1000).toFixed(1);
-      webminiTraceLog.push('+' + tt + 's ' + String(msg).slice(0, 110));
-    } catch (e) {}
-  }
-  window.__webminiTraceAdd = webminiTrace;
-  function webminiUrlTag(u) {
-    try {
-      u = String(u);
-      if (!/batchexecute|download|export|pdf|print|usercontent/i.test(u)) return '';
-      var m = u.match(/rpcids=([^&]+)/);
-      var p = u.replace(/^https?:\/\/[^\/]+/, '').split('?')[0];
-      return p.slice(-45) + (m ? ' rpc=' + m[1] : '');
-    } catch (e) {
-      return '';
-    }
-  }
-  try {
-    if (!window.__webminiTraceInstalled) {
-    window.__webminiTraceInstalled = true;
-    document.addEventListener(
-      'click',
-      function (ev) {
-        try {
-          if (!webminiIsTop()) return;
-          var path = ev.composedPath ? ev.composedPath() : [ev.target];
-          var hit = null;
-          for (var i = 0; i < path.length && !hit; i++) {
-            var n = path[i];
-            if (
-              n &&
-              n.getAttribute &&
-              (n.getAttribute('data-test-id') === 'download-pdf-button' ||
-                (n.tagName === 'GEM-MENU-ITEM' && n.getAttribute('value') === 'download-pdf'))
-            ) {
-              hit = n;
-            }
-          }
-          if (!hit) return;
-          webminiTraceStart = Date.now();
-          webminiTraceUntil = webminiTraceStart + 10000;
-          webminiTraceBudget = { fetch: 0, err: 0 };
-          webminiTraceLog = [
-            'tap seen on ' + hit.tagName.toLowerCase() + ' | bridge ' + (window.AndroidBridge ? 'yes' : 'NO') +
-              ' | print ' + (window.__webminiPrintHooked ? 'hooked' : 'NOT hooked'),
-          ];
-          var tb = window.AndroidBridge;
-          if (tb && tb.traceToast) tb.traceToast('tap seen, collecting for 10 s');
-          setTimeout(function () {
-            try {
-              var rb = window.AndroidBridge;
-              if (rb && rb.traceReport) rb.traceReport(webminiTraceLog.join('\n'));
-            } catch (e) {}
-          }, 10200);
-        } catch (e) {}
-      },
-      true,
-    );
-    window.addEventListener('error', function (e) {
-      webminiTrace('error: ' + (e && e.message), 'err');
-    });
-    window.addEventListener('unhandledrejection', function (e) {
-      webminiTrace('rejection: ' + (e && e.reason && (e.reason.message || e.reason)), 'err');
-    });
-    }
-  } catch (e) {}
-  /* TEMP-TRACE-END */
   /* 4b. window.print(): the WebView ignores it. Gemini's "Download PDF" (conversation menu)
    * ends in window.print(), so it is routed to the app, which opens the system print
    * dialog ("Save as PDF"). A frame without the bridge asks the top frame by postMessage. */
@@ -634,7 +547,6 @@
       window.__webminiPrintHooked = true;
       window.print = function () {
         var pb = window.AndroidBridge;
-        webminiTrace('print() called, bridge ' + (pb ? 'yes' : 'no')); /* TEMP-TRACE */
         if (pb && pb.onPrintRequested) {
           try {
             pb.onPrintRequested();
@@ -677,7 +589,6 @@
       try {
         if (doc.doctype) dt = new XMLSerializer().serializeToString(doc.doctype);
       } catch (e) {}
-      webminiTrace('frame print() called, html ' + html.length + ' chars'); /* TEMP-TRACE */
       var pb = window.AndroidBridge;
       if (html.length < 50 || !pb) {
         if (pb && pb.onPrintRequested) pb.onPrintRequested();
@@ -687,7 +598,6 @@
       fr.onloadend = function () {
         try {
           var ok = typeof fr.result === 'string' && webminiSendDataUrl('__webmini_print__.html', fr.result);
-          webminiTrace('frame html sent: ' + ok); /* TEMP-TRACE */
           if (!ok && window.AndroidBridge && window.AndroidBridge.onPrintRequested) {
             window.AndroidBridge.onPrintRequested();
           }
@@ -711,7 +621,6 @@
           w.print = function () {
             webminiPrintFrame(w);
           };
-          webminiTrace('frame print hooked'); /* TEMP-TRACE */
         } catch (e) {
           /* a cross-origin frame cannot be touched */
         }
@@ -747,45 +656,17 @@
       if (origFetch) {
         window.fetch = function () {
           L.lastStart = Date.now();
-          try {
-            var a0 = arguments[0];
-            var ft = webminiUrlTag(a0 && a0.url ? a0.url : a0); /* TEMP-TRACE */
-            if (ft) webminiTrace('fetch ' + ft, 'fetch');
-          } catch (e) {}
           return origFetch.apply(window, arguments);
         };
       }
       var origOpen = XMLHttpRequest.prototype.open;
       XMLHttpRequest.prototype.open = function () {
         L.lastStart = Date.now();
-        try {
-          var xt = webminiUrlTag(arguments[1]); /* TEMP-TRACE */
-          if (xt) webminiTrace('xhr ' + xt, 'fetch');
-        } catch (e) {}
         return origOpen.apply(this, arguments);
       };
       var mo = new MutationObserver(function (muts) {
         L.n += muts.length;
         L.lastMut = Date.now();
-        try {
-          /* TEMP-TRACE: an iframe added right after the tap may be where the PDF is laid out. */
-          if (webminiIsTop() && Date.now() < webminiTraceUntil) {
-            for (var mi = 0; mi < muts.length; mi++) {
-              var added = muts[mi].addedNodes;
-              for (var aj = 0; aj < added.length; aj++) {
-                var an = added[aj];
-                if (an.nodeName === 'IFRAME') {
-                  webminiTrace(
-                    'iframe added src=[' + String(an.getAttribute('src') || '').slice(0, 40) + ']' +
-                      (an.hasAttribute('srcdoc') ? ' srcdoc' : '') + (an.hasAttribute('sandbox') ? ' sandbox' : ''),
-                  );
-                } else if (an.querySelectorAll && an.querySelectorAll('iframe').length) {
-                  webminiTrace('iframe inside an added node');
-                }
-              }
-            }
-          }
-        } catch (e) {}
       });
       mo.observe(document, {
         childList: true,

@@ -41,11 +41,12 @@ Webmini is not a simple WebView wrapper. It is [WebGPT](https://github.com/MrHua
 - **Bars that match your device.** The status and navigation bars follow the theme and the orientation: `#FAF9F9` in light mode, OLED black `#000000` in dark mode, and `#0F0F0F` on a tablet held in landscape.
 - **Privacy.** Camera and microphone permissions are requested only when Gemini asks for them, and only for `gemini.google.com`. Links to anything other than Gemini and Google sign-in open in your default browser.
 - **Downloads.** Code files, images, Docs and Sheets exports and other attachments go to your `Download` folder, including the ones Gemini creates in sandboxed frames (`blob:null/...`).
+- **Download PDF** (conversation menu) opens Android's print screen with the conversation; choose **Save as PDF** there.
 - **Long-press an image** to share it or save it.
 - **Settings menu.** There is a hidden settings menu under `Android Settings` → `Apps` → `Webmini` and tap the gear icon. There you can pick a WebView, show the page-progress bar and check for updates.
 
 ### Sharing
-- **Share to Webmini** from any app. Shared text is copied to the clipboard and opens a new chat for you to paste into. A shared file is kept ready: tap **+** in Gemini and choose **Upload files**.
+- **Share to Webmini** from any app. Shared text is copied to the clipboard and opens a new chat for you to paste into. A shared file is kept ready: tap **+** in Gemini, then **Files** (WebGPT attaches it by itself because ChatGPT's page allows that; Gemini's does not).
 - **Ask Webmini** appears in the text-selection menu and copies the selected text to the clipboard.
 
 ### WebView switcher

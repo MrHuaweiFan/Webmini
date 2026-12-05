@@ -200,7 +200,8 @@ class ShareHandler(private val activity: MainActivity) {
             }, 25_000)
         } else {
             // Manual attach, as in the original Webmini: the file waits for the "+" flow.
-            activity.longToast("Tap + in ${activity.getString(R.string.app_name)} to attach: $name")
+            // Gemini's page has no file input to fill (see SHARE_AUTO_ATTACH in SiteConfig).
+            activity.longToast("Tap + then Files to attach: $name")
         }
     }
 
