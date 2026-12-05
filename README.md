@@ -94,6 +94,7 @@ The repository ships F-Droid / Fastlane metadata under `fastlane/metadata/androi
 
 - Based on [WebGPT](https://github.com/MrHuaweiFan/WebGPT), which is based on the [webapp](https://github.com/wskang12138/webapp) template by `wskang12138`.
 - The WebView switcher is reverse-engineered from Better xCloud.
+- Built with **GLM agent mode through Z.AI** and **Claude Code** (v2.0+).
 
 ## License
 
