@@ -1,44 +1,34 @@
-Webmini is an Android app that wraps Gemini (gemini.google.com/app) in a WebView, designed for devices without Google Mobile Services. It gives the user control over which WebView implementation renders the page. Built on the WebGPT 6.30 framework (100% Kotlin).
+Why Webmini?
+• Webmini is not a simple WebView wrapper, it offers many extra enhancements for a better mobile experience, such as a flexible WebView switcher, seamless Android sharing integration, and improved handling of downloads (including files Gemini creates in sandboxed frames) and external links.
 
-Independence & trademark notice
 
-Webmini is an independent, unofficial client. It is not affiliated with, endorsed by, or sponsored by Google. The Webmini name, icon (the Gemini zodiac glyph with a gradient fill), and source code are this project's own; they do not use the Gemini trademark or sparkle logo. Webmini simply loads the public gemini.google.com website inside an Android WebView, like any general-purpose browser would.
+Features
 
-Key features
-
-• Smooth loading screen with the Webmini logo that fades out with no white flash. An optional page-progress bar can be turned on in Settings.
-• Adaptive icon: the Gemini zodiac symbol filled with a yellow-to-red-to-blue-to-green gradient on white. The glyph is a public-domain astrology symbol, not the Gemini sparkle.
-• Material 3 theme with light and dark mode.
-• System bars that match your device: #FAF9F9 in light mode, OLED black #000000 in dark mode, and #0F0F0F on a tablet in landscape.
-• Privacy: camera and microphone are requested only when Gemini asks, and only for gemini.google.com. Links to anything other than Gemini and Google sign-in open in your default browser.
-• Downloads: code files, images, Docs and Sheets exports and other attachments go to your Download folder, including files created in sandboxed frames.
-• Download PDF (conversation menu) opens Android's print screen with the conversation; choose Save as PDF.
-• Digital assistant: pick Webmini as your assistant in Settings, and the assistant gesture or button opens it. It does not read your screen, listen or open from the lock screen.
-• Sign-in stays in the app, including Google's "unusual traffic" check. No random relaunches in floating windows, split-screen or rotation.
-• Security: no location, Wi-Fi, vibrate or wake-lock permissions, backups off, and the page-to-app bridge serves only Gemini and Google sign-in pages.
+Main Features
+• Smooth loading screen. A spinning logo that fades out with no white flash. An optional page-progress bar can be turned on in Settings.
+• Bars that match your device. The status and navigation bars follow the theme and the orientation: #FAF9F9 in light mode, OLED black #000000 in dark mode, and #0F0F0F on a tablet held in landscape.
+• Privacy. Camera and microphone permissions are requested only when Gemini asks for them, and only for gemini.google.com. Backups are off and the app asks for very few permissions.
+• Links open where they should. Gemini and Google sign-in open in the app. Links to other sites open in your default browser.
+• Downloads. Code files, images, Docs and Sheets exports and other attachments to your Download folder, including files Gemini creates in sandboxed frames.
+• Download PDF. The conversation menu's Download PDF opens Android's print screen with the conversation; choose Save as PDF.
+• Digital assistant. Pick Webmini as your device's assistant (Settings → Set as assistant) and the assistant gesture or button opens it. It does not read your screen, listen or open from the lock screen.
 • Long-press an image to share it or save it.
+• Settings menu. There is a hidden settings menu under Android Settings → Apps → Webmini and tap the gear icon. There you can pick a WebView, show the page-progress bar, set Webmini as your assistant and check for updates.
 
 Sharing
-
-• Share to Webmini from any app. Shared text is copied to the clipboard and opens a new chat; a shared file is kept ready: tap + then Files in Gemini.
+• Share to Webmini from any app. Shared text is copied to the clipboard and opens a new chat for you to paste into. A shared file is kept ready: tap + in Gemini, then Files.
 • Ask Webmini appears in the text-selection menu and copies the selected text to the clipboard.
 
 WebView switcher
-
 • Choose between 13 WebView providers: Android System WebView, Chrome (stable, beta, dev, canary), Thorium, Mulch, Huawei WebView and Amazon WebView.
-• A built-in downloader tab links to Google Play, Thorium and Mulch.
+• A built-in downloader tab links to Google Play, Thorium (GitHub) and Mulch (GitLab).
 • If the app crashes 3 times in a row, it sends you to Settings so you can pick another WebView.
 • An optional "Optimize WebView performance" switch can improve speed on some devices.
 
-Settings
-
-• A hidden settings menu: Android Settings, Apps, Webmini, gear icon. Pick a WebView, show the page-progress bar and check for updates.
 
 Known limitations
-
-• Voice dictation may refuse to start in some WebViews despite permissions. Thorium WebView is the usual workaround.
+• Voice dictation may refuse to start even with permissions granted. Switching to another WebView can fix it (Thorium is the usual choice).
 • Google sign-in is sometimes blocked by Google in Android WebViews ("browser or app may not be secure"). Email sign-in works, and trying another WebView can help.
 
-Tech stack: Kotlin, AGP 8.2.2, Gradle 8.5, JDK 17+, compileSdk 34, minSdk 21, targetSdk 34, Material 1.12.0, androidx.recyclerview 1.3.2, androidx.webkit 1.10.0, R8 enabled.
 
-Webmini is free software released under the MIT License.
+Webmini is an independent, unofficial client. It is not affiliated with, endorsed by, or sponsored by Google. "Gemini" is a trademark of Google LLC.
