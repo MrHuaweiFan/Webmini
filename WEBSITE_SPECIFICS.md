@@ -127,7 +127,7 @@ frames. `addJavascriptInterface` exposes `AndroidBridge` to all frames as well.
 |---|---|---|
 | `page_overrides.js` | every frame | Parts 1 to 6, below |
 | `page_ready_watcher.js` | the top frame on `gemini.google.com` only | Fires `pageReady` once the composer is visible, so the loading screen fades out on a painted page |
-| `focus_guard.js` | the top frame | Keeps the site from focusing the composer by itself. **Not installed**: `SiteConfig.FOCUS_GUARD_ENABLED` is `false`. Gemini did not need it and the original Webmini had no such hook. The script is kept adapted to Gemini (`rich-textarea`) so the flag can be turned on. |
+| `focus_guard.js` | the top frame | Keeps the site from focusing the composer by itself. **Not installed**: `SiteConfig.FOCUS_GUARD_ENABLED` is `false`. Gemini did not need it and the original Webmini had no such hook. The script is kept, not deleted, adapted to Gemini (`rich-textarea`), so this shell stays the same as WebGPT's (fixes move between the two) and the flag can be turned on. Turn it on only if the keyboard opens by itself when an existing Gemini chat loads, and verify the chat paths first. |
 
 `page_overrides.js`:
 

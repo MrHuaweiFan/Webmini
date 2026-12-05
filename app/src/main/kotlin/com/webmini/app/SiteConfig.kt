@@ -163,6 +163,10 @@ object SiteConfig {
      * Installs focus_guard.js, which stops the site from focusing the composer
      * (and raising the keyboard) by itself in an existing chat. A ChatGPT
      * quirk; Gemini does not need it and the original Webmini had no such hook.
+     * The script and its hooks are kept, not deleted, so this shell stays the same
+     * as WebGPT's and fixes can move between the two. Turn it on only if the
+     * keyboard starts opening by itself when an existing Gemini chat loads, and
+     * check the chat paths in focus_guard.js first (they are unverified).
      */
     const val FOCUS_GUARD_ENABLED = false
 
