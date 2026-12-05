@@ -208,7 +208,9 @@ result, on a failure and on the timeout, which is what lets a download popup clo
 handles both cases (relay to the top frame, or send directly). The sandbox fallback may be blocked
 by the page's CSP, in which case the relay path is the one that works.
 
-**"Download PDF" is `window.print()`, not a download.** The item sits in the conversation menu
+**STATUS 2026-12-05: the print fix below did NOT work on a device** (tapping the item still does nothing: no toast, no file). The `window.print()` theory comes from one third-party guide and is unproven. A temporary on-device trace (every line marked `TEMP-TRACE`, commit 4557f6e) records what the page does after the tap, to find the real path. Remove it once known.
+
+**"Download PDF" was assumed to be `window.print()`, not a download.** The item sits in the conversation menu
 (`gem-menu-item value="download-pdf"`, `data-test-id="download-pdf-button"`, next to "Export to
 Docs"). A third-party guide (fullpagecapture.net, 2026) says Gemini lays the whole conversation
 out as a document and then opens the browser's print dialog, where the user picks "Save as PDF".
