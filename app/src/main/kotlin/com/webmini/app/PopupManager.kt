@@ -163,6 +163,7 @@ internal class PopupManager(private val activity: MainActivity) {
 
             override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
                 super.onPageStarted(view, url, favicon)
+                activity.traceNative("popup page ${url.orEmpty().substringBefore('?').take(80)}") // TEMP-TRACE
                 // onPageStarted is main-frame only and also fires for redirect hops, which
                 // skip shouldOverrideUrlLoading. It is the one reliable place to see the
                 // popup land on a foreign origin and revoke its bridge trust.

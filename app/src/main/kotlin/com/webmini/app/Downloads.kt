@@ -98,6 +98,7 @@ internal class Downloads(private val activity: MainActivity) {
         if (url.isNullOrEmpty()) return
         // A data: URL is the whole payload, so only its start goes to the log.
         Log.i(TAG, "Download requested: ${url.take(LOG_URL_CHARS)} (mime: $mimeType)")
+        activity.traceNative("download requested ${url.substringBefore('?').take(60)} mime=$mimeType") // TEMP-TRACE
         when {
             url.startsWith("data:") -> {
                 handleBlobDownload(FileNames.fromDownload(url, contentDisposition, mimeType), url)
