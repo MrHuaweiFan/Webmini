@@ -109,15 +109,29 @@ object NavigationPolicy {
     }
 
     /**
+     * True for Google's anti-abuse challenge page (https, an exact host in
+     * [SiteConfig.CHALLENGE_HOSTS], a path under [SiteConfig.CHALLENGE_PATH_PREFIX]).
+     * Google redirects to it from any page, so it cannot depend on the sign-in context.
+     */
+    private fun isChallengeUrl(uri: Uri): Boolean {
+        if (!uri.isHttps()) return false
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return false
+        return host in SiteConfig.CHALLENGE_HOSTS &&
+            uri.path.orEmpty().startsWith(SiteConfig.CHALLENGE_PATH_PREFIX)
+    }
+
+    /**
      * Main-frame host policy: the hosts in [SiteConfig.MAIN_FRAME_HOSTS] (Gemini, the
-     * sign-in page and the download hosts) load from anywhere, the rest of the
-     * allowlist loads only while a sign-in is in progress, and every other page,
-     * including the rest of google.com, opens in the system browser. Iframes use the
-     * full allowlist (see [decideFrame]).
+     * sign-in page and the download hosts) and Google's challenge page load from
+     * anywhere, the rest of the allowlist loads only while a sign-in is in progress,
+     * and every other page, including the rest of google.com, opens in the system
+     * browser. Iframes use the full allowlist (see [decideFrame]).
      */
     private fun isMainFrameHostAllowed(uri: Uri, signInContext: Boolean): Boolean {
         val host = uri.host ?: return false
-        if (SiteConfig.MAIN_FRAME_HOSTS.any { hostIs(host, it) } || isLoginHopUrl(uri)) return true
+        if (SiteConfig.MAIN_FRAME_HOSTS.any { hostIs(host, it) } || isLoginHopUrl(uri) || isChallengeUrl(uri)) {
+            return true
+        }
         return signInContext && isAllowedHost(host)
     }
 

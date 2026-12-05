@@ -60,6 +60,7 @@ Policy by case (`NavigationPolicy`):
 | Case | Decision |
 |---|---|
 | `http`/`https` URL, host in `MAIN_FRAME_HOSTS` or a login hop | load in the app |
+| `https` URL on `www.google.com` or `google.com` under `/sorry/` (the anti-abuse challenge) | load in the app, from any page |
 | `http`/`https` URL, host in `ALLOWED_HOSTS`, while the page showing is a sign-in page | load in the app |
 | `http`/`https` URL, any other host (main frame or popup), including other google.com pages | system browser |
 | Iframe, host in `ALLOWED_HOSTS` or a login hop | load |
@@ -81,6 +82,19 @@ website. The owner asked for the WebGPT behavior (2026-12-04), so only the four 
 in place. If a Gemini feature now opens in the browser by mistake, add the host it uses to
 `MAIN_FRAME_HOSTS`; do not widen it back to `google.com`. `lh3.googleusercontent.com` is there
 for generated-image download links and has not been verified on a device.
+
+**Google's anti-abuse challenge (`CHALLENGE_HOSTS`, `CHALLENGE_PATH_PREFIX`).** When Google
+distrusts the traffic it redirects the page, from a server redirect, to
+`https://www.google.com/sorry/index?continue=<page>` (a CAPTCHA). The first version of the narrow
+list sent that page to the system browser: the owner solved it there, was sent on to Gemini in the
+browser, and the app never received the cookie that lifts the block, so the next launch hit the
+same page again (reported 2026-12-05 on a phone and a tablet). Only `https` URLs on `www.google.com`
+or `google.com` whose path starts with `/sorry/` load in the app now, from any page, because the
+redirect starts on a Gemini page, not on a sign-in page. The CAPTCHA's own frames and the
+`CaptchaRedirect` form are covered by the iframe allowlist and the same path. The page the CAPTCHA
+returns to (`gemini.google.com/app?google_abuse=...`) is a normal Gemini URL. Whether Google keeps
+showing the challenge to the app afterwards is not known; if it does, look at the user agent and
+the request headers (`SiteConfig`), not at the host list.
 
 ## The page contract
 

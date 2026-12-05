@@ -97,6 +97,17 @@ object SiteConfig {
         )
 
     /**
+     * Google's anti-abuse challenge: when Google distrusts the traffic it redirects
+     * the page to https://www.google.com/sorry/index?continue=... (a CAPTCHA). It must
+     * load in the app: the cookie that lifts the block is set in the WebView that solved
+     * it, so solving it in the system browser sends the app straight back to the same
+     * page. Only this path loads in the app; the rest of google.com still opens in the
+     * browser.
+     */
+    val CHALLENGE_HOSTS: List<String> = listOf("www.google.com", "google.com")
+    const val CHALLENGE_PATH_PREFIX: String = "/sorry/"
+
+    /**
      * Extra https hosts that may load during sign-in although they are not in
      * [ALLOWED_HOSTS]. accounts.youtube.com is Google's session-sync hop, which
      * appears in the sign-in chain after 2-step verification.
