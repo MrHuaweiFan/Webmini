@@ -81,7 +81,7 @@ Webmini is not a simple WebView wrapper. It is [WebGPT](https://github.com/MrHua
 | [WEBSITE_SPECIFICS.md](WEBSITE_SPECIFICS.md) | Everything specific to `gemini.google.com`: hosts, sign-in, the page contract, sandboxed-frame downloads, bar colors, and what is still unverified |
 | [WEBVIEW_SWITCHER.md](WEBVIEW_SWITCHER.md) | How the in-app WebView switcher works. The design doc predates the Kotlin tree and still names the old Java files. |
 
-Webmini is the Gemini member of the WebGPT family of WebView wrappers. Since 2.0 it runs on the WebGPT 6.30 framework (100 % Kotlin). Webmini 1.x was built on the Java code of WebGPT 6.23. The site-specific code is `SiteConfig.kt` and the scripts in `app/src/main/assets/js/`.
+Webmini is the Gemini member of the WebGPT family of WebView wrappers. Since 2.0 it runs on the WebGPT 6.30 framework (100 % Kotlin). Webmini 1.15 was built on the Java code of WebGPT 6.23. The site-specific code is `SiteConfig.kt` and the scripts in `app/src/main/assets/js/`.
 
 The app is written in Kotlin with Material 3. Tech stack: AGP 8.2.2, Gradle 8.5, JDK 17+, compileSdk 34, minSdk 21, targetSdk 34, Material 1.12.0, androidx.recyclerview 1.3.2, androidx.webkit 1.10.0, androidx.core-splashscreen 1.0.1, R8 enabled.
 
