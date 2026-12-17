@@ -27,6 +27,11 @@
     <!-- Loading screen progress bar (Settings → Interface) -->
     <string name="loading_progress_title">Show page loading progress</string>
     <string name="loading_progress_summary">Displays a Material progress bar at the top of the loading screen while the page loads</string>
+
+    <!-- Page text size slider (Settings → Interface) -->
+    <string name="text_size_title">Text size</string>
+    <string name="text_size_summary">Scales the text on the page. Lower it if everything looks too big.</string>
+    <string name="text_size_value">%d%%</string>
     <string name="webview_restart_required">Restart required to apply the new WebView</string>
     <string name="webview_pick_another">Select another WebView implementation to stop the crashes</string>
 

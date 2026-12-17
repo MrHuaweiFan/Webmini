@@ -341,6 +341,9 @@ class MainActivity : Activity() {
 
             userAgentString = SiteConfig.USER_AGENT
 
+            // Page text size from Settings (percent). Re-read in onResume.
+            textZoom = textZoomPercent
+
             useWideViewPort = true
             loadWithOverviewMode = true
             builtInZoomControls = true
@@ -447,6 +450,17 @@ class MainActivity : Activity() {
         super.onResume()
         webViewOrNull?.onResume()
         popups.resumeAll()
+        applyTextZoom()
+    }
+
+    /**
+     * Applies the Settings text size. Settings is a separate activity, so the value can change
+     * while this one is in the background; coming back to the front picks it up, no restart.
+     */
+    private fun applyTextZoom() {
+        val settings = webViewOrNull?.settings ?: return
+        val percent = textZoomPercent
+        if (settings.textZoom != percent) settings.textZoom = percent
     }
 
     /** Persists the back/forward list so [restoreWebViewState] can reopen the conversation. */

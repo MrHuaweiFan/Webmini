@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.annotation.IdRes
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.slider.Slider
 import com.webmini.app.webview.UpdateChecker
 import com.webmini.app.webview.WebViewManagerDialog
 
@@ -36,6 +37,7 @@ class SettingsActivity : Activity() {
         // Off by default. MainActivity re-reads it whenever the loading screen
         // appears, so it applies on the next page load without a restart.
         bindPrefSwitch(R.id.loading_progress_switch, App.PREF_LOADING_PROGRESS, "Loading progress bar")
+        bindTextSizeSlider()
 
         checkUpdateButton = findViewById(R.id.check_update_button)
         updateStatus = findViewById(R.id.update_status)
@@ -100,6 +102,26 @@ class SettingsActivity : Activity() {
                 appPrefs.edit().putBoolean(key, checked).apply()
                 Log.i(TAG, "$label -> $checked")
             }
+        }
+    }
+
+    /**
+     * Page text size. Each step is saved at once; MainActivity applies it when it comes back
+     * to the front, so no restart is needed.
+     */
+    private fun bindTextSizeSlider() {
+        val slider = findViewById<Slider>(R.id.text_size_slider)
+        val valueLabel = findViewById<TextView>(R.id.text_size_value)
+        slider.valueFrom = TEXT_ZOOM_MIN.toFloat()
+        slider.valueTo = TEXT_ZOOM_MAX.toFloat()
+        slider.stepSize = TEXT_ZOOM_STEP.toFloat()
+        slider.value = textZoomPercent.toFloat()
+        slider.setLabelFormatter { getString(R.string.text_size_value, it.toInt()) }
+        valueLabel.text = getString(R.string.text_size_value, textZoomPercent)
+        slider.addOnChangeListener { _, value, fromUser ->
+            val percent = value.toInt()
+            valueLabel.text = getString(R.string.text_size_value, percent)
+            if (fromUser) appPrefs.edit().putInt(App.PREF_TEXT_ZOOM, percent).apply()
         }
     }
 
