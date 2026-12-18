@@ -47,7 +47,7 @@ Webmini is not a simple WebView wrapper. It is [WebGPT](https://github.com/MrHua
 - **Download PDF** (conversation menu) opens Android's print screen with the conversation; choose **Save as PDF** there.
 - **Long-press an image** to share it or save it.
 - **Digital assistant.** Webmini can be chosen as your device's assistant: tap **Set as assistant** in Settings, or pick it under `Android Settings` → `Apps` → `Default apps` → `Digital assistant app`. The assistant gesture or button then opens Webmini. It does not read your screen, listen, or open from the lock screen.
-- **Settings menu.** There is a hidden settings menu under `Android Settings` → `Apps` → `Webmini` and tap the gear icon. There you can pick a WebView, show the page-progress bar and check for updates.
+- **Settings menu.** There is a hidden settings menu under `Android Settings` → `Apps` → `Webmini` and tap the gear icon. There you can pick a WebView, show the page-progress bar, change the text size with a slider and check for updates.
 
 ### Sign-in and stability
 - **Sign-in stays in the app.** The Google sign-in popup follows the redirects and the main page refreshes after login. Google's "unusual traffic" check (the CAPTCHA page) loads in the app, so the check is solved in the same WebView that Google remembers.
